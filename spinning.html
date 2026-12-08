@@ -150,7 +150,7 @@
             <!-- LEFT / CENTER COLUMN: The Wheel Arena (7 cols on lg) -->
             <section class="lg:col-span-7 flex flex-col items-center justify-center glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
                 <!-- Top Info Bar -->
-                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-6">
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                         Siap Mengundi
@@ -160,51 +160,124 @@
                     </span>
                 </div>
 
-                <!-- Responsive Wheel Container -->
-                <div id="wheelContainer" class="wheel-wrapper w-full max-w-[460px] aspect-square flex items-center justify-center my-2 select-none">
-                    <!-- Canvas -->
-                    <canvas id="wheelCanvas" class="w-full h-full rounded-full block"></canvas>
+                <!-- Active Prize Showcase Banner -->
+                <div id="activePrizeBanner" class="w-full mb-5 p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-indigo-500/15 border border-amber-400/30 flex items-center justify-between gap-3 shadow-inner">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <div id="activePrizeVisual" class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl bg-slate-900/80 border border-white/15 flex items-center justify-center p-1.5 shrink-0 shadow-md overflow-hidden">
+                            <!-- Rendered dynamically -->
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-400">Sedang Memperebutkan Hadiah:</span>
+                                <span id="activePrizeModeBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/30">Mode Acak</span>
+                            </div>
+                            <h3 id="activePrizeTitle" class="font-display text-lg sm:text-xl text-white truncate mt-0.5">
+                                Pajero Sport
+                            </h3>
+                            <p id="activePrizeDesc" class="text-xs text-slate-300 truncate">
+                                Hadiah Utama • SUV Mewah Impian
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" id="scrollToPrizesBtn" title="Ganti Hadiah"
+                        class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-xs font-semibold text-amber-300 flex items-center gap-1.5 shrink-0 transition active:scale-95">
+                        <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Ganti</span>
+                    </button>
+                </div>
 
-                    <!-- Right-side Pointer Arrow (at 0 radians / 3 o'clock position) -->
-                    <div id="wheelPointer" class="absolute -right-3 sm:-right-4 top-1/2 -translate-y-1/2 z-20 pointer-events-none origin-right">
-                        <svg width="46" height="40" viewBox="0 0 46 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
-                            <path d="M2 20L42 4C43.5 3.4 45 4.5 45 6.1V33.9C45 35.5 43.5 36.6 42 36L2 20Z" fill="url(#pointerGrad)" stroke="#FFFBEB" stroke-width="2.5"/>
-                            <circle cx="36" cy="20" r="4.5" fill="#78350F"/>
-                            <defs>
-                                <linearGradient id="pointerGrad" x1="2" y1="20" x2="45" y2="20" gradientUnits="userSpaceOnUse">
-                                    <stop stop-color="#FDE047"/>
-                                    <stop offset="0.5" stop-color="#F59E0B"/>
-                                    <stop offset="1" stop-color="#D97706"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
+                <!-- Responsive Wheel Container -->
+                <div id="wheelContainer" class="wheel-wrapper w-full max-w-[450px] aspect-square flex items-center justify-center my-1 select-none">
+            <!-- RIGHT COLUMN: Prizes, Participant Manager & Winner History (5 cols on lg) -->
+            <aside class="lg:col-span-5 flex flex-col gap-6">
+
+                <!-- Panel 0: Daftar Hadiah Door Prize -->
+                <div id="prizePanelSection" class="glass-panel rounded-3xl p-5 sm:p-6 border-amber-400/20">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-500/25 text-amber-400">
+                                <i data-lucide="gift" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base sm:text-lg text-white">Daftar Hadiah Door Prize</h2>
+                                <p class="text-xs text-slate-400">Pilih hadiah atau aktifkan undi acak</p>
+                            </div>
+                        </div>
+                        <button type="button" id="toggleManagePrizesBtn"
+                            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition active:scale-95">
+                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                            <span id="managePrizesLabel">Kelola</span>
+                        </button>
                     </div>
 
-                    <!-- Center Spin Trigger Button -->
-                    <button id="spinBtn" type="button"
-                        class="spin-btn-pulse absolute z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 border-4 border-white text-slate-950 font-display font-bold text-base sm:text-lg tracking-wider shadow-2xl flex flex-col items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer">
-                        <span>PUTAR</span>
-                        <span class="text-[10px] font-sans font-extrabold uppercase tracking-widest text-amber-950/80 -mt-0.5">SPIN</span>
-                    </button>
-                </div>
+                    <!-- Mode Undi Hadiah Toggle -->
+                    <div class="flex items-center justify-between gap-2 p-2.5 mb-3.5 rounded-2xl bg-slate-900/80 border border-white/10">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="dices" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
+                            <span class="text-xs font-medium text-slate-200">Mode Undi Hadiah Otomatis / Acak</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="randomPrizeToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-amber-400 peer-checked:to-orange-500"></div>
+                        </label>
+                    </div>
 
-                <!-- Quick Action Controls Below Wheel -->
-                <div class="w-full mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-center gap-3">
-                    <button id="quickShuffleBtn" type="button"
-                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95 disabled:opacity-40">
-                        <i data-lucide="shuffle" class="w-4 h-4 text-indigo-400"></i>
-                        Acak Urutan Roda
-                    </button>
-                    <button id="quickResetBtn" type="button"
-                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-sm font-semibold text-slate-200 transition active:scale-95 disabled:opacity-40">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-400"></i>
-                        Reset Daftar Awal
-                    </button>
-                </div>
-            </section>
+                    <!-- Grid Kartu Pilihan Hadiah -->
+                    <div id="prizesGridContainer" class="grid grid-cols-2 gap-2.5">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
 
-            <!-- RIGHT COLUMN: Participant Manager & Winner History (5 cols on lg) -->
-            <aside class="lg:col-span-5 flex flex-col gap-6">
+                    <!-- Panel Kelola Hadiah (Tambah / Edit / Upload Foto) -->
+                    <div id="managePrizesDrawer" class="hidden mt-4 pt-4 border-t border-white/10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="prizeFormTitle" class="text-xs font-bold uppercase tracking-wider text-amber-300">Tambah / Edit Hadiah</h3>
+                            <button type="button" id="resetDefaultPrizesBtn" class="text-[11px] text-slate-400 hover:text-amber-300 underline">
+                                Reset 4 Hadiah Awal
+                            </button>
+                        </div>
+
+                        <form id="prizeForm" class="space-y-2.5 bg-slate-900/70 p-3.5 rounded-2xl border border-white/10">
+                            <input type="hidden" id="editPrizeId" value="">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Hadiah</label>
+                                <input type="text" id="prizeNameInput" required maxlength="40" placeholder="Contoh: Kulkas 2 Pintu"
+                                    class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Label / Kategori Hadiah</label>
+                                <input type="text" id="prizeTagInput" maxlength="35" placeholder="Contoh: Hadiah Hiburan Spesial"
+                                    class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pilih Ilustrasi SVG</label>
+                                    <select id="prizeIconSelect"
+                                        class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                        <option value="pajero">SUV Pajero Sport</option>
+                                        <option value="sempak">Sempak Berenda Lucu</option>
+                                        <option value="ebike">Sepeda Listrik</option>
+                                        <option value="umbrella">Payung Cantik</option>
+                                        <option value="giftbox">Kado Spesial</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Atau Upload Foto Sendiri</label>
+                                    <input type="file" id="prizeImageUpload" accept="image/*"
+                                        class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="submit"
+                                    class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-md transition active:scale-95">
+                                    Simpan Hadiah
+                                </button>
+                                <button type="button" id="cancelEditPrizeBtn" class="hidden py-2 px-3 rounded-xl bg-slate-700 text-slate-200 text-xs font-semibold">
+                                    Batal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
                 <!-- Panel 1: Daftar Peserta -->
                 <div class="glass-panel rounded-3xl p-5 sm:p-6">
@@ -317,12 +390,26 @@
 
             <!-- Winner Name Display -->
             <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Pemenang Terpilih</p>
-            <h3 id="modalWinnerName" class="font-display text-3xl sm:text-4xl text-white break-words mb-2 drop-shadow">
+            <h3 id="modalWinnerName" class="font-display text-3xl sm:text-4xl text-white break-words mb-1 drop-shadow">
                 Nama Pemenang
             </h3>
-            <p id="modalWinnerOrder" class="text-xs text-amber-400/90 font-medium mb-6">
+            <p id="modalWinnerOrder" class="text-xs text-amber-400/90 font-medium mb-4">
                 Pemenang ke-1
             </p>
+
+            <!-- Won Prize Showcase Box inside Modal -->
+            <div class="mb-6 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-pink-500/20 border border-amber-400/40 flex flex-col items-center">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-2">Berhak Mendapatkan Hadiah:</span>
+                <div id="modalPrizeVisual" class="w-32 h-24 rounded-2xl bg-slate-900/90 border border-white/15 p-2 flex items-center justify-center shadow-lg mb-2 overflow-hidden">
+                    <!-- SVG / Image rendered dynamically -->
+                </div>
+                <h4 id="modalPrizeName" class="font-display text-xl sm:text-2xl text-amber-300 drop-shadow">
+                    Pajero Sport
+                </h4>
+                <p id="modalPrizeTag" class="text-[11px] text-slate-300 mt-0.5">
+                    Hadiah Utama • SUV Mewah Impian
+                </p>
+            </div>
 
             <!-- Action Buttons -->
             <div class="flex flex-col gap-2.5">
@@ -380,7 +467,198 @@
             "#9333EA"  // Purple 600
         ];
 
+        // =========================================================================
+        // 1B. CUSTOM SVG ILLUSTRATIONS FOR DOOR PRIZES
+        // =========================================================================
+        const PRIZE_SVG_LIBRARY = {
+            // 1. Pajero Sport (SUV Mewah Gagah dengan Kilau & Grille Dinamis)
+            pajero: `
+                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="suvBody" x1="15" y1="30" x2="165" y2="85" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F8FAFC"/>
+                            <stop offset="50%" stop-color="#CBD5E1"/>
+                            <stop offset="100%" stop-color="#64748B"/>
+                        </linearGradient>
+                        <linearGradient id="suvGlass" x1="45" y1="26" x2="135" y2="52" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#0EA5E9"/>
+                            <stop offset="100%" stop-color="#1E293B"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Shadow -->
+                    <ellipse cx="90" cy="95" rx="76" ry="7" fill="#020617" fill-opacity="0.65"/>
+                    <!-- Sparkles -->
+                    <path d="M22 22L24 27L29 29L24 31L22 36L20 31L15 29L20 27L22 22Z" fill="#FDE047"/>
+                    <path d="M156 16L157.5 20L161.5 21.5L157.5 23L156 27L154.5 23L150.5 21.5L154.5 20L156 16Z" fill="#FDE047"/>
+                    <!-- Roof Rack -->
+                    <path d="M46 25H118" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                    <!-- SUV Body Silhouette -->
+                    <path d="M22 68L26 48C28 42 34 39 42 38L56 26H118C126 26 134 32 140 41L158 46C164 48 167 53 167 60V76C167 80 163 83 158 83H24C19 83 17 79 18 74L22 68Z" fill="url(#suvBody)" stroke="#334155" stroke-width="2"/>
+                    <!-- Windows -->
+                    <path d="M58 30H84V44H46L58 30Z" fill="url(#suvGlass)"/>
+                    <path d="M89 30H115C120 30 125 34 129 44H89V30Z" fill="url(#suvGlass)"/>
+                    <!-- Dynamic Shield Chrome Grille & LED Headlight -->
+                    <path d="M155 48L166 51L164 62L153 59Z" fill="#38BDF8"/>
+                    <path d="M161 52H167V68H161V52Z" fill="#E2E8F0"/>
+                    <!-- Red Tail Light -->
+                    <path d="M19 49H25V62H18L19 49Z" fill="#EF4444"/>
+                    <!-- Side Step & Cladding -->
+                    <rect x="34" y="79" width="112" height="5" rx="2.5" fill="#1E293B"/>
+                    <!-- Wheel Arches -->
+                    <path d="M32 83C32 69 56 69 56 83" fill="#0F172A"/>
+                    <path d="M122 83C122 69 146 69 146 83" fill="#0F172A"/>
+                    <!-- Front & Rear Alloy Wheels -->
+                    <circle cx="44" cy="82" r="13" fill="#0F172A" stroke="#475569" stroke-width="2.5"/>
+                    <circle cx="44" cy="82" r="7" fill="#CBD5E1"/>
+                    <circle cx="44" cy="82" r="2.5" fill="#0F172A"/>
+                    <circle cx="134" cy="82" r="13" fill="#0F172A" stroke="#475569" stroke-width="2.5"/>
+                    <circle cx="134" cy="82" r="7" fill="#CBD5E1"/>
+                    <circle cx="134" cy="82" r="2.5" fill="#0F172A"/>
+                    <!-- Badge Text -->
+                    <rect x="64" y="54" width="52" height="12" rx="4" fill="#0F172A" fill-opacity="0.75"/>
+                    <text x="90" y="62.5" text-anchor="middle" fill="#FDE047" font-size="7" font-weight="800" font-family="sans-serif">PAJERO SPORT</text>
+                </svg>
+            `,
+            // 2. 1 Set Sempak Berenda (Ilustrasi Jenaka & Menggemaskan dengan Renda & Pita)
+            sempak: `
+                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="lacePink" x1="40" y1="20" x2="140" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F472B6"/>
+                            <stop offset="55%" stop-color="#EC4899"/>
+                            <stop offset="100%" stop-color="#BE185D"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Hanger Hook -->
+                    <path d="M90 8C90 4 96 4 96 9C96 12 90 14 90 18" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M46 28L90 17L134 28" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Scalloped Lace Top Trim -->
+                    <path d="M42 29C46 25 50 25 54 29C58 25 62 25 66 29C70 25 74 25 78 29C82 25 86 25 90 29C94 25 98 25 102 29C106 25 110 25 114 29C118 25 122 25 126 29C130 25 134 25 138 29" stroke="#FCE7F3" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Main Briefs Shape -->
+                    <path d="M43 30H137L141 48C123 53 108 69 102 91H78C72 69 57 53 39 48L43 30Z" fill="url(#lacePink)" stroke="#FBCFE8" stroke-width="2"/>
+                    <!-- Cute Polka Dots -->
+                    <circle cx="64" cy="44" r="2.5" fill="#FCE7F3" fill-opacity="0.7"/>
+                    <circle cx="116" cy="44" r="2.5" fill="#FCE7F3" fill-opacity="0.7"/>
+                    <circle cx="90" cy="64" r="3" fill="#FCE7F3" fill-opacity="0.75"/>
+                    <circle cx="80" cy="77" r="2" fill="#FCE7F3" fill-opacity="0.7"/>
+                    <circle cx="100" cy="77" r="2" fill="#FCE7F3" fill-opacity="0.7"/>
+                    <!-- Frilly Leg Lace Trim (Left & Right) -->
+                    <path d="M39 48C45 54 49 59 55 64C60 70 65 76 70 83C73 87 75 90 78 91" stroke="#FFF1F2" stroke-width="3.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+                    <path d="M141 48C135 54 131 59 125 64C120 70 115 76 110 83C107 87 105 90 102 91" stroke="#FFF1F2" stroke-width="3.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+                    <!-- Center Satin Ribbon Bow -->
+                    <path d="M90 36L80 30V42L90 36Z" fill="#FDE047"/>
+                    <path d="M90 36L100 30V42L90 36Z" fill="#FDE047"/>
+                    <circle cx="90" cy="36" r="3" fill="#F59E0B"/>
+                    <!-- Comedy Hearts -->
+                    <path d="M27 42C27 39 31 39 31 42C31 39 35 39 35 42C35 46 31 49 31 49C31 49 27 46 27 42Z" fill="#FB7185"/>
+                    <path d="M147 36C147 33 151 33 151 36C151 33 155 33 155 36C155 40 151 43 151 43C151 43 147 40 147 36Z" fill="#FB7185"/>
+                    <text x="90" y="104" text-anchor="middle" fill="#FBCFE8" font-size="7.5" font-weight="800" font-family="sans-serif">EDISI RENDA LIMITED</text>
+                </svg>
+            `,
+            // 3. Sepeda Listrik (Modern E-Bike dengan Keranjang & Baterai)
+            ebike: `
+                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="90" cy="96" rx="70" ry="6" fill="#020617" fill-opacity="0.6"/>
+                    <!-- Rear & Front Wheels -->
+                    <circle cx="48" cy="76" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+                    <circle cx="48" cy="76" r="9" stroke="#94A3B8" stroke-width="2"/>
+                    <circle cx="132" cy="76" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+                    <circle cx="132" cy="76" r="9" stroke="#94A3B8" stroke-width="2"/>
+                    <!-- Frame & Step-through Deck -->
+                    <path d="M48 76L68 48H96L114 74H72L48 76Z" fill="#06B6D4" stroke="#E0F2FE" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Battery Pack -->
+                    <rect x="64" y="51" width="14" height="22" rx="3" fill="#1E293B" stroke="#FDE047" stroke-width="1.5"/>
+                    <path d="M72 56L69 62H73L70 68" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Front Fork & Handlebar -->
+                    <path d="M132 76L116 32L104 28" stroke="#E2E8F0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Headlight -->
+                    <circle cx="123" cy="40" r="4.5" fill="#FDE047"/>
+                    <!-- Front Basket -->
+                    <path d="M124 44H142L139 58H125L124 44Z" fill="#334155" stroke="#94A3B8" stroke-width="1.8"/>
+                    <!-- Saddle Seat & Rear Pillion -->
+                    <path d="M62 45H78" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="40" y="52" width="20" height="6" rx="3" fill="#0F172A"/>
+                    <!-- Pedal -->
+                    <circle cx="86" cy="74" r="5" fill="#F59E0B"/>
+                    <!-- Lightning Icon Badge -->
+                    <circle cx="154" cy="24" r="11" fill="#F59E0B" fill-opacity="0.25" stroke="#FBBF24" stroke-width="1.5"/>
+                    <path d="M155 17L150 25H155L153 31L159 23H154L155 17Z" fill="#FDE047"/>
+                </svg>
+            `,
+            // 4. Payung Cantik (Payung Pelangi Warna-warni dengan Gagang Melengkung)
+            umbrella: `
+                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Decorative Raindrops / Sparkles -->
+                    <circle cx="34" cy="24" r="2.5" fill="#38BDF8"/>
+                    <circle cx="146" cy="28" r="2.5" fill="#F472B6"/>
+                    <circle cx="152" cy="54" r="2" fill="#FDE047"/>
+                    <circle cx="28" cy="56" r="2" fill="#A78BFA"/>
+                    <!-- Top Tip -->
+                    <path d="M90 10V18" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Canopy Left Panel (Coral/Pink) -->
+                    <path d="M90 18C62 18 42 35 38 56C47 51 56 51 64 56C68 36 78 22 90 18Z" fill="#FB7185"/>
+                    <!-- Canopy Center-Left Panel (Amber/Gold) -->
+                    <path d="M90 18C78 22 68 36 64 56C73 51 82 51 90 56V18Z" fill="#FBBF24"/>
+                    <!-- Canopy Center-Right Panel (Emerald/Teal) -->
+                    <path d="M90 18V56C98 51 107 51 116 56C112 36 102 22 90 18Z" fill="#34D399"/>
+                    <!-- Canopy Right Panel (Violet/Sky) -->
+                    <path d="M90 18C102 22 112 36 116 56C124 51 133 51 142 56C138 35 118 18 90 18Z" fill="#818CF8"/>
+                    <!-- Canopy Outline -->
+                    <path d="M38 56C42 35 62 18 90 18C118 18 138 35 142 56C133 51 124 51 116 56C107 51 98 51 90 56C82 51 73 51 64 56C56 51 47 51 38 56Z" stroke="#FFFBEB" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- J-Hook Handle -->
+                    <path d="M90 54V87C90 93 85 97 80 97C75 97 71 93 71 88" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Cute Ribbon on Handle -->
+                    <path d="M90 66L83 62V70L90 66Z" fill="#F472B6"/>
+                    <path d="M90 66L97 62V70L90 66Z" fill="#F472B6"/>
+                </svg>
+            `,
+            // 5. Fallback / Kado Spesial
+            giftbox: `
+                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="52" y="44" width="76" height="50" rx="8" fill="#6366F1" stroke="#C7D2FE" stroke-width="2"/>
+                    <rect x="46" y="32" width="88" height="16" rx="5" fill="#818CF8" stroke="#E0E7FF" stroke-width="2"/>
+                    <rect x="84" y="32" width="12" height="62" fill="#FBBF24"/>
+                    <path d="M90 32C78 16 64 20 70 32H90Z" fill="#F59E0B"/>
+                    <path d="M90 32C102 16 116 20 110 32H90Z" fill="#F59E0B"/>
+                </svg>
+            `
+        };
+
+        const INITIAL_PRIZES = [
+            {
+                id: 'prize-1',
+                name: 'Pajero Sport',
+                tag: 'Hadiah Utama • SUV Mewah',
+                iconKey: 'pajero',
+                customImage: null
+            },
+            {
+                id: 'prize-2',
+                name: '1 Set Sempak Berenda',
+                tag: 'Hadiah Spesial • Edisi Terbatas',
+                iconKey: 'sempak',
+                customImage: null
+            },
+            {
+                id: 'prize-3',
+                name: 'Sepeda Listrik',
+                tag: 'Hadiah Favorit • Ramah Lingkungan',
+                iconKey: 'ebike',
+                customImage: null
+            },
+            {
+                id: 'prize-4',
+                name: 'Payung Cantik',
+                tag: 'Hadiah Hiburan • Sedia Sebelum Hujan',
+                iconKey: 'umbrella',
+                customImage: null
+            }
+        ];
+
         let participants = [...INITIAL_PARTICIPANTS];
+        let prizes = JSON.parse(JSON.stringify(INITIAL_PRIZES));
+        let selectedPrizeId = INITIAL_PRIZES[0].id;
+        let isRandomPrizeMode = false;
         let winnersHistory = [];
         let currentRotation = 0; // dalam radian
         let isSpinning = false;
@@ -510,33 +788,33 @@
         const winnerModal = document.getElementById('winnerModal');
         const modalWinnerName = document.getElementById('modalWinnerName');
         const modalWinnerOrder = document.getElementById('modalWinnerOrder');
+        const modalPrizeVisual = document.getElementById('modalPrizeVisual');
+        const modalPrizeName = document.getElementById('modalPrizeName');
+        const modalPrizeTag = document.getElementById('modalPrizeTag');
         const removeWinnerBtn = document.getElementById('removeWinnerBtn');
         const keepWinnerBtn = document.getElementById('keepWinnerBtn');
 
-        // =========================================================================
-        // 4. HELPER: TOAST NOTIFICATION
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const colors = {
-                info: 'bg-slate-800 border-indigo-500/50 text-slate-100',
-                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-                warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200'
-            };
-
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
+        // Prize DOM Elements
+        const activePrizeVisual = document.getElementById('activePrizeVisual');
+        const activePrizeTitle = document.getElementById('activePrizeTitle');
+        const activePrizeDesc = document.getElementById('activePrizeDesc');
+        const activePrizeModeBadge = document.getElementById('activePrizeModeBadge');
+        const scrollToPrizesBtn = document.getElementById('scrollToPrizesBtn');
+        const prizePanelSection = document.getElementById('prizePanelSection');
+        const prizesGridContainer = document.getElementById('prizesGridContainer');
+        const randomPrizeToggle = document.getElementById('randomPrizeToggle');
+        const toggleManagePrizesBtn = document.getElementById('toggleManagePrizesBtn');
+        const managePrizesLabel = document.getElementById('managePrizesLabel');
+        const managePrizesDrawer = document.getElementById('managePrizesDrawer');
+        const resetDefaultPrizesBtn = document.getElementById('resetDefaultPrizesBtn');
+        const prizeForm = document.getElementById('prizeForm');
+        const prizeFormTitle = document.getElementById('prizeFormTitle');
+        const editPrizeId = document.getElementById('editPrizeId');
+        const prizeNameInput = document.getElementById('prizeNameInput');
+        const prizeTagInput = document.getElementById('prizeTagInput');
+        const prizeIconSelect = document.getElementById('prizeIconSelect');
+        const prizeImageUpload = document.getElementById('prizeImageUpload');
+        const cancelEditPrizeBtn = document.getElementById('cancelEditPrizeBtn');
         }
 
         // =========================================================================
@@ -753,28 +1031,67 @@
         // =========================================================================
         // 7. WINNER HANDLING, CONFETTI & MODAL
         // =========================================================================
+        function getPrizeVisualHTML(prize) {
+            if (!prize) return PRIZE_SVG_LIBRARY.giftbox;
+            if (prize.customImage) {
+                return `<img src="${prize.customImage}" alt="${escapeHtml(prize.name)}" class="w-full h-full object-contain rounded-lg">`;
+            }
+            return PRIZE_SVG_LIBRARY[prize.iconKey] || PRIZE_SVG_LIBRARY.giftbox;
+        }
+
+        function resolveWonPrize() {
+            if (prizes.length === 0) {
+                return {
+                    id: 'fallback',
+                    name: 'Hadiah Kejutan Door Prize',
+                    tag: 'Selamat!',
+                    iconKey: 'giftbox',
+                    customImage: null
+                };
+            }
+            if (isRandomPrizeMode) {
+                const randIdx = Math.floor(Math.random() * prizes.length);
+                return prizes[randIdx];
+            }
+            return prizes.find(p => p.id === selectedPrizeId) || prizes[0];
+        }
+
         function handleWinnerSelected(winnerName) {
             currentWinner = winnerName;
+            const wonPrize = resolveWonPrize();
 
-            // Simpan ke riwayat pemenang
+            // Jika mode acak, sorot hadiah yang terpilih agar sinkron
+            if (isRandomPrizeMode && wonPrize.id !== 'fallback') {
+                selectedPrizeId = wonPrize.id;
+                renderPrizesUI();
+            }
+
+            // Simpan ke riwayat pemenang beserta hadiahnya
             const now = new Date();
             const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             winnersHistory.unshift({
                 name: winnerName,
+                prizeName: wonPrize.name,
+                prizeTag: wonPrize.tag,
+                prizeVisual: getPrizeVisualHTML(wonPrize),
                 time: timeStr,
                 order: winnersHistory.length + 1
             });
 
             renderWinnersHistory();
-            statusBanner.innerHTML = `Selamat kepada <strong class="text-amber-400">${escapeHtml(winnerName)}</strong>!`;
+            statusBanner.innerHTML = `Selamat <strong class="text-amber-400">${escapeHtml(winnerName)}</strong> meraih <strong class="text-pink-300">${escapeHtml(wonPrize.name)}</strong>!`;
 
             // Mainkan Fanfare & Confetti
             soundEngine.playFanfare();
             launchConfetti();
 
-            // Tampilkan Modal Pemenang
+            // Tampilkan Modal Pemenang beserta Hadiah
             modalWinnerName.textContent = winnerName;
             modalWinnerOrder.textContent = `Pemenang Door Prize ke-${winnersHistory.length}`;
+            modalPrizeVisual.innerHTML = getPrizeVisualHTML(wonPrize);
+            modalPrizeName.textContent = wonPrize.name;
+            modalPrizeTag.textContent = wonPrize.tag || 'Hadiah Door Prize';
+
             winnerModal.classList.remove('hidden');
             winnerModal.classList.add('flex');
         }
@@ -894,20 +1211,24 @@
             winnersHistory.forEach((winner, idx) => {
                 const isLatest = idx === 0;
                 const card = document.createElement('div');
-                card.className = `flex items-center justify-between gap-3 p-3 rounded-xl border ${
+                card.className = `flex items-center justify-between gap-2.5 p-3 rounded-xl border ${
                     isLatest
                         ? 'bg-gradient-to-r from-amber-500/20 to-orange-500/10 border-amber-400/40'
                         : 'bg-slate-900/60 border-white/5'
                 }`;
 
                 card.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-8 h-8 rounded-lg ${isLatest ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-400'} font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-7 h-7 rounded-lg ${isLatest ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-400'} font-display font-bold text-xs flex items-center justify-center shrink-0">
                             #${winner.order}
+                        </div>
+                        <div class="w-11 h-8 rounded-lg bg-slate-950/80 border border-white/10 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                            ${winner.prizeVisual || PRIZE_SVG_LIBRARY.giftbox}
                         </div>
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-white truncate">${escapeHtml(winner.name)}</p>
-                            <p class="text-[11px] text-slate-400">Terpilih pukul ${winner.time}</p>
+                            <p class="text-[11px] font-semibold text-amber-300 truncate">🎁 ${escapeHtml(winner.prizeName || 'Door Prize')}</p>
+                            <p class="text-[10px] text-slate-400">Pukul ${winner.time}</p>
                         </div>
                     </div>
                     ${isLatest ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">Terbaru</span>' : ''}
@@ -915,6 +1236,112 @@
 
                 winnersListContainer.appendChild(card);
             });
+        }
+
+        // =========================================================================
+        // 8B. PRIZES MANAGEMENT & RENDERING
+        // =========================================================================
+        function renderPrizesUI() {
+            // Pastikan selectedPrizeId masih valid
+            if (prizes.length > 0 && !prizes.some(p => p.id === selectedPrizeId)) {
+                selectedPrizeId = prizes[0].id;
+            }
+
+            const activePrize = prizes.find(p => p.id === selectedPrizeId) || prizes[0];
+
+            // Update Banner di atas roda
+            if (isRandomPrizeMode) {
+                activePrizeModeBadge.classList.remove('hidden');
+                if (prizes.length > 0) {
+                    activePrizeVisual.innerHTML = `<div class="w-full h-full flex items-center justify-center text-amber-400"><i data-lucide="dices" class="w-7 h-7 animate-bounce"></i></div>`;
+                    activePrizeTitle.textContent = 'Undi Hadiah Acak Otomatis!';
+                    activePrizeDesc.textContent = `Diundi acak dari ${prizes.length} pilihan hadiah`;
+                } else {
+                    activePrizeVisual.innerHTML = PRIZE_SVG_LIBRARY.giftbox;
+                    activePrizeTitle.textContent = 'Belum Ada Hadiah';
+                    activePrizeDesc.textContent = 'Tambahkan hadiah di panel kanan';
+                }
+            } else {
+                activePrizeModeBadge.classList.add('hidden');
+                if (activePrize) {
+                    activePrizeVisual.innerHTML = getPrizeVisualHTML(activePrize);
+                    activePrizeTitle.textContent = activePrize.name;
+                    activePrizeDesc.textContent = activePrize.tag || 'Hadiah Door Prize';
+                } else {
+                    activePrizeVisual.innerHTML = PRIZE_SVG_LIBRARY.giftbox;
+                    activePrizeTitle.textContent = 'Belum Ada Hadiah';
+                    activePrizeDesc.textContent = 'Klik Kelola untuk menambah hadiah';
+                }
+            }
+
+            // Render Grid Kartu Hadiah
+            prizesGridContainer.innerHTML = '';
+            if (prizes.length === 0) {
+                prizesGridContainer.innerHTML = `
+                    <div class="col-span-2 text-center py-5 px-3 rounded-2xl border border-dashed border-white/10 bg-slate-900/30">
+                        <p class="text-xs text-slate-400">Daftar hadiah kosong.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const isManageOpen = !managePrizesDrawer.classList.contains('hidden');
+
+            prizes.forEach(prize => {
+                const isSelected = !isRandomPrizeMode && prize.id === selectedPrizeId;
+                const card = document.createElement('div');
+                card.className = `relative group rounded-2xl p-2.5 border transition cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                        ? 'bg-gradient-to-b from-amber-500/25 to-orange-500/10 border-amber-400 shadow-lg shadow-amber-500/15'
+                        : 'bg-slate-900/70 hover:bg-slate-800/90 border-white/10'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="w-full h-16 rounded-xl bg-slate-950/75 border border-white/5 p-1.5 mb-2 flex items-center justify-center overflow-hidden">
+                            ${getPrizeVisualHTML(prize)}
+                        </div>
+                        <p class="text-xs font-bold text-white leading-snug line-clamp-1" title="${escapeHtml(prize.name)}">${escapeHtml(prize.name)}</p>
+                        <p class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">${escapeHtml(prize.tag || 'Door Prize')}</p>
+                    </div>
+
+                    ${isSelected ? `
+                        <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow">
+                            <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                        </span>
+                    ` : ''}
+
+                    ${isManageOpen ? `
+                        <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-end gap-1">
+                            <button type="button" data-prize-action="edit" data-id="${prize.id}" title="Edit Hadiah"
+                                class="p-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 transition">
+                                <i data-lucide="pencil" class="w-3 h-3"></i>
+                            </button>
+                            <button type="button" data-prize-action="delete" data-id="${prize.id}" title="Hapus Hadiah"
+                                class="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 transition">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('button[data-prize-action]')) return;
+                    if (isSpinning) return;
+                    selectedPrizeId = prize.id;
+                    if (isRandomPrizeMode) {
+                        isRandomPrizeMode = false;
+                        randomPrizeToggle.checked = false;
+                    }
+                    renderPrizesUI();
+                    showToast(`Hadiah aktif: ${prize.name}`, 'info');
+                });
+
+                prizesGridContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
         }
 
         // =========================================================================
@@ -1090,12 +1517,129 @@
             }
         });
 
+        // Prize Management Event Listeners
+        scrollToPrizesBtn.addEventListener('click', () => {
+            prizePanelSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        randomPrizeToggle.addEventListener('change', (e) => {
+            isRandomPrizeMode = e.target.checked;
+            renderPrizesUI();
+            showToast(
+                isRandomPrizeMode
+                    ? 'Mode Undi Hadiah Acak diaktifkan!'
+                    : 'Mode Pilih Hadiah Manual diaktifkan',
+                'info'
+            );
+        });
+
+        toggleManagePrizesBtn.addEventListener('click', () => {
+            const isHidden = managePrizesDrawer.classList.toggle('hidden');
+            managePrizesLabel.textContent = isHidden ? 'Kelola' : 'Tutup';
+            resetPrizeForm();
+            renderPrizesUI();
+        });
+
+        function resetPrizeForm() {
+            editPrizeId.value = '';
+            prizeFormTitle.textContent = 'Tambah Hadiah Baru';
+            prizeNameInput.value = '';
+            prizeTagInput.value = '';
+            prizeIconSelect.value = 'giftbox';
+            prizeImageUpload.value = '';
+            cancelEditPrizeBtn.classList.add('hidden');
+        }
+
+        cancelEditPrizeBtn.addEventListener('click', resetPrizeForm);
+
+        prizesGridContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-prize-action]');
+            if (!btn) return;
+            const action = btn.dataset.prizeAction;
+            const id = btn.dataset.id;
+            const targetPrize = prizes.find(p => p.id === id);
+            if (!targetPrize) return;
+
+            if (action === 'delete') {
+                prizes = prizes.filter(p => p.id !== id);
+                if (editPrizeId.value === id) resetPrizeForm();
+                renderPrizesUI();
+                showToast(`Hadiah "${targetPrize.name}" dihapus`, 'info');
+            } else if (action === 'edit') {
+                editPrizeId.value = targetPrize.id;
+                prizeFormTitle.textContent = `Edit Hadiah: ${targetPrize.name}`;
+                prizeNameInput.value = targetPrize.name;
+                prizeTagInput.value = targetPrize.tag || '';
+                prizeIconSelect.value = targetPrize.iconKey || 'giftbox';
+                prizeImageUpload.value = '';
+                cancelEditPrizeBtn.classList.remove('hidden');
+                prizeNameInput.focus();
+            }
+        });
+
+        prizeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = prizeNameInput.value.trim();
+            if (!name) return;
+            const tag = prizeTagInput.value.trim() || 'Hadiah Door Prize';
+            const iconKey = prizeIconSelect.value;
+            const file = prizeImageUpload.files[0];
+
+            const finalizeSave = (uploadedDataUrl) => {
+                const existingId = editPrizeId.value;
+                if (existingId) {
+                    const idx = prizes.findIndex(p => p.id === existingId);
+                    if (idx !== -1) {
+                        prizes[idx] = {
+                            ...prizes[idx],
+                            name,
+                            tag,
+                            iconKey,
+                            customImage: uploadedDataUrl !== undefined ? uploadedDataUrl : (file ? uploadedDataUrl : prizes[idx].customImage)
+                        };
+                    }
+                    showToast(`Hadiah "${name}" diperbarui`, 'success');
+                } else {
+                    const newPrize = {
+                        id: 'prize-' + Date.now(),
+                        name,
+                        tag,
+                        iconKey,
+                        customImage: uploadedDataUrl || null
+                    };
+                    prizes.push(newPrize);
+                    selectedPrizeId = newPrize.id;
+                    showToast(`Hadiah "${name}" ditambahkan`, 'success');
+                }
+                resetPrizeForm();
+                renderPrizesUI();
+            };
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => finalizeSave(ev.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                // Jika user mengganti pilihan SVG tanpa upload file baru saat edit, hapus customImage lama
+                finalizeSave(editPrizeId.value ? null : undefined);
+            }
+        });
+
+        resetDefaultPrizesBtn.addEventListener('click', () => {
+            prizes = JSON.parse(JSON.stringify(INITIAL_PRIZES));
+            selectedPrizeId = prizes[0].id;
+            resetPrizeForm();
+            renderPrizesUI();
+            showToast('Daftar hadiah dikembalikan ke 4 hadiah awal', 'info');
+        });
+
         // =========================================================================
         // 10. INITIALIZATION ON LOAD
         // =========================================================================
         window.addEventListener('resize', resizeCanvas);
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            renderPrizesUI();
             updateUI();
             resizeCanvas();
         });
