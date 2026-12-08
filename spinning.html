@@ -1,43 +1,68 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Roda Undian Door Prize Interaktif</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roda Undian Door Prize — Clean Spinning Wheel</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Fredoka -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pop-in': 'popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.9) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
     <style>
+        /* Custom styles for glassmorphism, wheel pointer, and clean scrollbars */
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #070b14;
             color: #f8fafc;
-            min-height: 100vh;
             overflow-x: hidden;
         }
 
-        .font-display {
-            font-family: 'Fredoka', sans-serif;
+        .ambient-bg {
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.14), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(236, 72, 153, 0.14), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.12), transparent 48%);
         }
 
-        /* Glassmorphism Card */
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65);
         }
 
-        /* Custom Scrollbar */
+        .pointer-shadow {
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+        }
+
+        /* Custom sleek scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -47,422 +72,350 @@
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(99, 102, 241, 0.5);
+            background: rgba(148, 163, 184, 0.3);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(99, 102, 241, 0.8);
+            background: rgba(148, 163, 184, 0.5);
         }
 
-        /* Wheel Outer Glow & Rim */
-        .wheel-wrapper {
-            position: relative;
-            filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.65));
-        }
-
-        /* Pointer Animation on Tick */
-        @keyframes pointerTick {
-            0% { transform: translateY(-50%) rotate(0deg); }
-            40% { transform: translateY(-50%) rotate(-24deg); }
-            100% { transform: translateY(-50%) rotate(0deg); }
-        }
-        .pointer-tick {
-            animation: pointerTick 0.12s ease-out;
-        }
-
-        /* Spin Button Pulse */
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
-            50% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0); }
-        }
-        .spin-btn-pulse:not(:disabled) {
-            animation: pulseGlow 2.2s infinite;
-        }
-
-        /* Modal Bounce In */
-        @keyframes modalPop {
-            0% { opacity: 0; transform: scale(0.75) translateY(20px); }
-            70% { opacity: 1; transform: scale(1.03) translateY(-4px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-modal-pop {
-            animation: modalPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-
-        /* Floating Trophy */
-        @keyframes floatTrophy {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(3deg); }
-        }
-        .animate-float {
-            animation: floatTrophy 3s ease-in-out infinite;
+        /* Confetti canvas overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
         }
     </style>
 </head>
-<body class="antialiased selection:bg-indigo-500 selection:text-white">
+<body class="ambient-bg min-h-screen antialiased selection:bg-amber-400 selection:text-slate-950">
+    <!-- Confetti overlay -->
+    <canvas id="confettiCanvas"></canvas>
 
-    <!-- Background Decorative Orbs -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/2 -right-32 w-96 h-96 bg-fuchsia-600/15 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
-    </div>
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-    <!-- Header Navigation -->
-    <header class="border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
-                    <i data-lucide="gift" class="w-6 h-6 text-white"></i>
-                </div>
-                <div>
-                    <h1 class="font-display text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-300 bg-clip-text text-transparent">
-                        DOOR PRIZE LUCKY WHEEL
-                    </h1>
-                    <p class="text-[11px] sm:text-xs text-slate-400 hidden sm:block">Undian Keberuntungan Interaktif</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Participant Counter Badge -->
-                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-white/10 text-xs font-medium text-slate-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span><strong id="headerCount" class="text-white">14</strong> Peserta Aktif</span>
-                </div>
-
-                <!-- Sound Toggle Button -->
-                <button id="soundToggleBtn" type="button" title="Aktifkan / Matikan Suara"
-                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-white/10 text-sm font-medium text-slate-200 transition active:scale-95">
-                    <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-amber-400"></i>
-                    <span id="soundLabel" class="hidden sm:inline">Suara: Aktif</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Toast Notification Banner (Non-intrusive replacement for alert) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Main Content Grid -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            <!-- LEFT / CENTER COLUMN: The Wheel Arena (7 cols on lg) -->
-            <section class="lg:col-span-7 flex flex-col items-center justify-center glass-panel rounded-3xl p-5 sm:p-8 relative overflow-hidden">
-                <!-- Top Info Bar -->
-                <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        Siap Mengundi
-                    </span>
-                    <span id="statusBanner" class="text-xs sm:text-sm text-slate-300 font-medium">
-                        Klik tombol <strong class="text-amber-400">PUTAR</strong> di tengah roda!
-                    </span>
-                </div>
-
-                <!-- Active Prize Showcase Banner -->
-                <div id="activePrizeBanner" class="w-full mb-5 p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-indigo-500/15 border border-amber-400/30 flex items-center justify-between gap-3 shadow-inner">
-                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                        <div id="activePrizeVisual" class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl bg-slate-900/80 border border-white/15 flex items-center justify-center p-1.5 shrink-0 shadow-md overflow-hidden">
-                            <!-- Rendered dynamically -->
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-400">Sedang Memperebutkan Hadiah:</span>
-                                <span id="activePrizeModeBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-400/30">Mode Acak</span>
-                            </div>
-                            <h3 id="activePrizeTitle" class="font-display text-lg sm:text-xl text-white truncate mt-0.5">
-                                Pajero Sport
-                            </h3>
-                            <p id="activePrizeDesc" class="text-xs text-slate-300 truncate">
-                                Hadiah Utama • SUV Mewah Impian
-                            </p>
-                        </div>
+    <!-- Main Container -->
+    <div id="appShell" class="min-h-screen max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 flex flex-col justify-between">
+        <div>
+            <!-- Minimal Top Header Bar (Clean by default) -->
+            <header id="topHeader" class="flex items-center justify-between gap-3 mb-2 pb-2 transition-all duration-300">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-slate-950"></i>
                     </div>
-                    <button type="button" id="scrollToPrizesBtn" title="Ganti Hadiah"
-                        class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-xs font-semibold text-amber-300 flex items-center gap-1.5 shrink-0 transition active:scale-95">
-                        <i data-lucide="gift" class="w-3.5 h-3.5"></i>
-                        <span class="hidden sm:inline">Ganti</span>
-                    </button>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-white to-fuchsia-200 bg-clip-text text-transparent">
+                            Roda Undian Door Prize
+                        </h1>
+                        <p id="headerSubtitle" class="hidden text-xs sm:text-sm text-slate-400">
+                            Putar roda keberuntungan &amp; raih hadiah spesial Anda
+                        </p>
+                    </div>
                 </div>
 
-                <!-- Responsive Wheel Container -->
-                <div id="wheelContainer" class="wheel-wrapper w-full max-w-[450px] aspect-square flex items-center justify-center my-1 select-none">
-                    <!-- Wheel Canvas -->
-                    <canvas id="wheelCanvas" class="w-full h-full block rounded-full"></canvas>
-
-                    <!-- Right-Side Pointer (Jam 3 / 0 Radian) -->
-                    <div id="wheelPointer" class="absolute -right-3 sm:-right-4 top-1/2 -translate-y-1/2 z-20 pointer-events-none origin-right drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
-                        <svg width="46" height="40" viewBox="0 0 46 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M2 20L42 4C44 3.2 46 4.7 46 6.8V33.2C46 35.3 44 36.8 42 36L2 20Z" fill="url(#pointerGrad)" stroke="#FEF08A" stroke-width="2.5"/>
-                            <circle cx="36" cy="20" r="4" fill="#0F172A"/>
-                            <defs>
-                                <linearGradient id="pointerGrad" x1="2" y1="20" x2="46" y2="20" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FDE047"/>
-                                    <stop offset="50%" stop-color="#F59E0B"/>
-                                    <stop offset="100%" stop-color="#DC2626"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
+                <!-- Minimal Controls: Toggle Menu & Sound -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="activeCountBadgeWrap" class="hidden px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300 items-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span id="activeCountBadge">14 Peserta</span>
                     </div>
 
-                    <!-- Center Spin Button -->
-                    <button id="spinBtn" type="button"
-                        class="spin-btn-pulse absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 hover:from-amber-200 hover:to-orange-500 disabled:from-slate-600 disabled:to-slate-700 disabled:cursor-not-allowed text-slate-950 disabled:text-slate-400 font-display text-base sm:text-xl font-bold tracking-wider border-4 border-white shadow-[0_0_25px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center transition transform active:scale-90 cursor-pointer">
-                        <span>PUTAR</span>
+                    <button type="button" id="toggleMenuBtn"
+                        class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                        title="Tampilkan / Sembunyikan Menu">
+                        <i id="toggleMenuIcon" data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-300"></i>
+                        <span id="toggleMenuText" class="hidden">Menu</span>
+                    </button>
+
+                    <button type="button" id="soundToggleBtn" title="Aktifkan / Matikan Suara"
+                        class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition active:scale-95 cursor-pointer">
+                        <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
                     </button>
                 </div>
+            </header>
 
-                <!-- Quick Action Bar Below Wheel -->
-                <div class="w-full mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-2.5">
-                    <button id="quickShuffleBtn" type="button"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-50 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95">
-                        <i data-lucide="shuffle" class="w-4 h-4 text-indigo-400"></i>
-                        <span>Acak Urutan Roda</span>
-                    </button>
-                    <button id="quickResetBtn" type="button"
-                        class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-50 border border-white/10 text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-2 transition active:scale-95">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-400"></i>
-                        <span>Reset 14 Peserta</span>
-                    </button>
-                </div>
-            </section>
+            <!-- Main Content Area: Clean Spinning Wheel Only by Default -->
+            <main id="mainGrid" class="grid grid-cols-1 items-center justify-items-center transition-all duration-300">
+                <!-- Spinning Wheel Stage -->
+                <section id="wheelStage" class="w-full max-w-xl flex flex-col items-center justify-center py-2 sm:py-4 relative">
+                    <!-- Soft ambient glow behind wheel -->
+                    <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-amber-500/15 to-cyan-500/20 blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
 
-            <!-- RIGHT COLUMN: Prizes, Participant Manager & Winner History (5 cols on lg) -->
-            <aside class="lg:col-span-5 flex flex-col gap-6">
-
-                <!-- Panel 0: Daftar Hadiah Door Prize -->
-                <div id="prizePanelSection" class="glass-panel rounded-3xl p-5 sm:p-6 border-amber-400/20">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-gradient-to-br from-amber-500/25 to-orange-500/25 text-amber-400">
-                                <i data-lucide="gift" class="w-5 h-5"></i>
+                    <!-- Active Prize Banner (Hidden when menu is hidden for clean view) -->
+                    <div id="activePrizeBanner" class="hidden w-full mb-4 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-fuchsia-500/15 border border-amber-400/25 items-center justify-between gap-3 relative z-10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="activePrizeVisual" class="w-12 h-12 rounded-xl bg-slate-900/90 border border-white/15 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                                <i data-lucide="gift" class="w-6 h-6 text-amber-400"></i>
                             </div>
-                            <div>
-                                <h2 class="font-bold text-base sm:text-lg text-white">Daftar Hadiah Door Prize</h2>
-                                <p class="text-xs text-slate-400">Pilih hadiah atau aktifkan undi acak</p>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Hadiah Diperebutkan</span>
+                                    <span id="activePrizeModeBadge" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 text-[10px] font-semibold">Manual</span>
+                                </div>
+                                <p id="activePrizeTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Pajero Sport</p>
+                                <p id="activePrizeDesc" class="text-[11px] text-slate-300 truncate">Pilih hadiah di daftar atau aktifkan mode acak</p>
                             </div>
                         </div>
-                        <button type="button" id="toggleManagePrizesBtn"
-                            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition active:scale-95">
-                            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                            <span id="managePrizesLabel">Kelola</span>
+                    </div>
+
+                    <!-- Wheel Container -->
+                    <div id="wheelWrapper" class="relative w-full max-w-[330px] sm:max-w-[410px] lg:max-w-[440px] aspect-square flex items-center justify-center select-none z-10">
+                        <!-- Top Pointer / Arrow -->
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
+                            <svg width="44" height="52" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 50L5.5 14.5C3.4 10 6.7 5 11.6 5H32.4C37.3 5 40.6 10 38.5 14.5L22 50Z" fill="url(#pointerGrad)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round" />
+                                <circle cx="22" cy="14" r="4.5" fill="#0F172A" />
+                                <defs>
+                                    <linearGradient id="pointerGrad" x1="22" y1="5" x2="22" y2="50" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#FDE047" />
+                                        <stop offset="0.55" stop-color="#F97316" />
+                                        <stop offset="1" stop-color="#E11D48" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <!-- Outer Decorative Ring -->
+                        <div class="w-full h-full rounded-full p-2 sm:p-2.5 bg-gradient-to-br from-amber-300/40 via-white/15 to-fuchsia-400/35 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex items-center justify-center">
+                            <canvas id="wheelCanvas" class="w-full h-full rounded-full"></canvas>
+                        </div>
+
+                        <!-- Center Hub Button -->
+                        <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
+                            class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group">
+                            <span class="text-[10px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors">
+                                SPIN
+                            </span>
+                            <i data-lucide="zap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mt-0.5"></i>
                         </button>
                     </div>
 
-                    <!-- Mode Undi Hadiah Toggle -->
-                    <div class="flex items-center justify-between gap-2 p-2.5 mb-3.5 rounded-2xl bg-slate-900/80 border border-white/10">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="dices" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
-                            <span class="text-xs font-medium text-slate-200">Mode Undi Hadiah Otomatis / Acak</span>
+                    <!-- Primary Spin CTA Button -->
+                    <div class="mt-5 sm:mt-6 w-full max-w-xs z-10">
+                        <button type="button" id="spinBtn"
+                            class="w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:via-orange-400 hover:to-pink-400 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-xl shadow-orange-500/30 hover:shadow-orange-400/45 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i>
+                            <span id="spinBtnText">PUTAR RODA</span>
+                        </button>
+                    </div>
+
+                    <!-- Extra Quick Status Bar (Hidden in clean view) -->
+                    <div id="wheelQuickBar" class="hidden mt-4 w-full max-w-md flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 border-t border-white/10 pt-3.5 z-10">
+                        <div class="flex items-center gap-1.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Siap diundi: <strong id="wheelReadyCount" class="text-slate-200">14</strong> nama</span>
                         </div>
-                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input type="checkbox" id="randomPrizeToggle" class="sr-only peer">
-                            <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-amber-400 peer-checked:to-orange-500"></div>
-                        </label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="quickShuffleBtn" class="hover:text-amber-300 transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                                <span>Acak</span>
+                            </button>
+                            <button type="button" id="quickResetBtn" class="hover:text-rose-300 transition flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
                     </div>
+                </section>
 
-                    <!-- Grid Kartu Pilihan Hadiah -->
-                    <div id="prizesGridContainer" class="grid grid-cols-2 gap-2.5">
-                        <!-- Rendered dynamically via JS -->
-                    </div>
-
-                    <!-- Panel Kelola Hadiah (Tambah / Edit / Upload Foto) -->
-                    <div id="managePrizesDrawer" class="hidden mt-4 pt-4 border-t border-white/10 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 id="prizeFormTitle" class="text-xs font-bold uppercase tracking-wider text-amber-300">Tambah / Edit Hadiah</h3>
-                            <button type="button" id="resetDefaultPrizesBtn" class="text-[11px] text-slate-400 hover:text-amber-300 underline">
-                                Reset 4 Hadiah Awal
+                <!-- All Menus & Panels (Hidden by default so only Spinning Wheel shows) -->
+                <aside id="hiddenMenusDrawer" class="hidden w-full space-y-5">
+                    <!-- 1. List Hadiah dengan Custom Link Gambar -->
+                    <div class="glass-card rounded-3xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+                                    List Hadiah Door Prize
+                                </h2>
+                                <p class="text-xs text-slate-400">Atur link gambar kustom &amp; pilih hadiah aktif</p>
+                            </div>
+                            <button type="button" id="randomPrizeModeBtn"
+                                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition cursor-pointer"
+                                title="Acak hadiah otomatis saat memutar roda">
+                                <i data-lucide="dices" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+                                <span id="randomPrizeModeLabel">Mode: Manual</span>
                             </button>
                         </div>
 
-                        <form id="prizeForm" class="space-y-2.5 bg-slate-900/70 p-3.5 rounded-2xl border border-white/10">
-                            <input type="hidden" id="editPrizeId" value="">
+                        <!-- Form Tambah Hadiah Baru -->
+                        <form id="addPrizeForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-3.5">
+                            <input type="text" id="newPrizeNameInput" placeholder="Nama hadiah baru..."
+                                class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+                            <input type="url" id="newPrizeImageInput" placeholder="Link gambar (https://...)"
+                                class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+                            <button type="submit"
+                                class="sm:col-span-2 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center justify-center gap-1 transition active:scale-95 cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Tambah</span>
+                            </button>
+                        </form>
+
+                        <!-- Daftar Hadiah -->
+                        <div id="prizeListContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- 2. Manajemen Daftar Peserta -->
+                    <div class="glass-card rounded-3xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nama Hadiah</label>
-                                <input type="text" id="prizeNameInput" required maxlength="40" placeholder="Contoh: Kulkas 2 Pintu"
-                                    class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="users" class="w-4 h-4 text-sky-400"></i>
+                                    Daftar Peserta
+                                </h2>
+                                <p class="text-xs text-slate-400">Kelola nama peserta yang masuk ke roda</p>
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Label / Kategori Hadiah</label>
-                                <input type="text" id="prizeTagInput" maxlength="35" placeholder="Contoh: Hadiah Hiburan Spesial"
-                                    class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pilih Ilustrasi SVG</label>
-                                    <select id="prizeIconSelect"
-                                        class="w-full bg-slate-950/90 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
-                                        <option value="pajero">SUV Pajero Sport</option>
-                                        <option value="sempak">Sempak Berenda Lucu</option>
-                                        <option value="ebike">Sepeda Listrik</option>
-                                        <option value="umbrella">Payung Cantik</option>
-                                        <option value="giftbox">Kado Spesial</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Atau Upload Foto Sendiri</label>
-                                    <input type="file" id="prizeImageUpload" accept="image/*"
-                                        class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer">
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <button type="submit"
-                                    class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-md transition active:scale-95">
-                                    Simpan Hadiah
-                                </button>
-                                <button type="button" id="cancelEditPrizeBtn" class="hidden py-2 px-3 rounded-xl bg-slate-700 text-slate-200 text-xs font-semibold">
+                            <span id="participantCounterPill" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 text-xs font-bold">
+                                14 Nama
+                            </span>
+                        </div>
+
+                        <!-- Tambah Peserta Satuan -->
+                        <form id="addParticipantForm" class="flex gap-2 mb-3">
+                            <input type="text" id="newParticipantInput" placeholder="Tambah nama peserta..."
+                                class="flex-1 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/10 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
+                            <button type="submit"
+                                class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs flex items-center gap-1 transition active:scale-95 cursor-pointer shrink-0">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span>Tambah</span>
+                            </button>
+                        </form>
+
+                        <!-- Aksi Cepat Daftar -->
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <button type="button" id="shuffleParticipantsBtn"
+                                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                                <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-300"></i>
+                                Acak Urutan
+                            </button>
+                            <button type="button" id="toggleBulkEditBtn"
+                                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1 transition cursor-pointer">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+                                Edit Massal
+                            </button>
+                            <button type="button" id="resetParticipantsBtn"
+                                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/30 text-xs font-medium text-rose-300 flex items-center gap-1 transition cursor-pointer ml-auto">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                Reset 14 Nama
+                            </button>
+                        </div>
+
+                        <!-- Area Edit Massal -->
+                        <div id="bulkEditPanel" class="hidden mb-3 p-3 rounded-2xl bg-slate-900/90 border border-white/10 space-y-2">
+                            <label for="bulkParticipantsTextarea" class="block text-[11px] text-slate-400">
+                                Satu nama per baris:
+                            </label>
+                            <textarea id="bulkParticipantsTextarea" rows="6"
+                                class="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-100 focus:outline-none focus:border-amber-400/60"></textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" id="cancelBulkEditBtn"
+                                    class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 cursor-pointer">
                                     Batal
                                 </button>
+                                <button type="button" id="saveBulkEditBtn"
+                                    class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs cursor-pointer">
+                                    Simpan Daftar
+                                </button>
                             </div>
-                        </form>
-                    </div>
-                </div>
+                        </div>
 
-                <!-- Panel 1: Daftar Peserta -->
-                <div class="glass-panel rounded-3xl p-5 sm:p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-indigo-500/20 text-indigo-400">
-                                <i data-lucide="users" class="w-5 h-5"></i>
+                        <!-- List Nama Peserta -->
+                        <div id="participantsListContainer" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- 3. Pengaturan Roda -->
+                    <div class="glass-card rounded-3xl p-4 sm:p-5">
+                        <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2 mb-3">
+                            <i data-lucide="settings-2" class="w-4 h-4 text-emerald-400"></i>
+                            Pengaturan Putaran
+                        </h2>
+                        <div class="space-y-3 text-xs sm:text-sm">
+                            <label class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-white/5 border border-white/5 cursor-pointer">
+                                <div>
+                                    <p class="font-semibold text-slate-200">Hapus Pemenang Otomatis</p>
+                                    <p class="text-[11px] text-slate-400">Peserta yang menang langsung keluar dari roda</p>
+                                </div>
+                                <input type="checkbox" id="autoRemoveWinnerToggle" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+                            </label>
+
+                            <div class="p-2.5 rounded-2xl bg-white/5 border border-white/5">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-semibold text-slate-200">Durasi Putaran</span>
+                                    <span id="spinDurationLabel" class="text-xs font-bold text-amber-300">5.2 detik</span>
+                                </div>
+                                <input type="range" id="spinDurationSlider" min="2.5" max="9.0" step="0.2" value="5.2"
+                                    class="w-full accent-amber-400 cursor-pointer" />
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Riwayat Pemenang -->
+                    <div class="glass-card rounded-3xl p-4 sm:p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3">
                             <div>
-                                <h2 class="font-bold text-base sm:text-lg text-white">Daftar Peserta</h2>
-                                <p class="text-xs text-slate-400">Tambah, edit, atau hapus nama</p>
+                                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+                                    Riwayat Pemenang
+                                </h2>
+                                <p class="text-xs text-slate-400">Daftar peraih door prize sesi ini</p>
                             </div>
-                        </div>
-                        <span id="badgeCount" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm">
-                            14 Nama
-                        </span>
-                    </div>
-
-                    <!-- Add New Participant Input -->
-                    <form id="addParticipantForm" class="flex gap-2 mb-4">
-                        <input type="text" id="newParticipantInput" placeholder="Ketik nama peserta baru..." maxlength="35"
-                            class="flex-1 bg-slate-900/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-400 transition">
-                        <button type="submit"
-                            class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-semibold text-sm flex items-center gap-1.5 shadow-lg shadow-indigo-500/25 transition active:scale-95 shrink-0">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Tambah</span>
-                        </button>
-                    </form>
-
-                    <!-- Mode Tabs: List View vs Bulk Edit -->
-                    <div class="flex items-center justify-between gap-2 mb-3 text-xs">
-                        <div class="flex bg-slate-900/80 p-1 rounded-xl border border-white/10">
-                            <button type="button" id="tabListView" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-700 text-white transition">
-                                Daftar Satuan
-                            </button>
-                            <button type="button" id="tabBulkView" class="px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition">
-                                Edit Massal (Teks)
+                            <button type="button" id="clearHistoryBtn"
+                                class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-rose-500/15 border border-white/10 text-[11px] font-medium text-slate-300 hover:text-rose-300 transition cursor-pointer">
+                                Hapus Riwayat
                             </button>
                         </div>
-
-                        <button type="button" id="clearAllBtn" class="text-rose-400 hover:text-rose-300 font-medium px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
-                            Kosongkan
-                        </button>
+                        <div id="winnerHistoryContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
                     </div>
-
-                    <!-- View A: Interactive Participant List -->
-                    <div id="listViewContainer" class="max-h-[270px] overflow-y-auto pr-1 space-y-1.5">
-                        <!-- Rendered dynamically via JS -->
-                    </div>
-
-                    <!-- View B: Bulk Textarea Editor -->
-                    <div id="bulkViewContainer" class="hidden space-y-2.5">
-                        <p class="text-xs text-slate-400">Satu nama per baris. Perubahan langsung diterapkan saat disimpan.</p>
-                        <textarea id="bulkTextarea" rows="8"
-                            class="w-full bg-slate-900/90 border border-white/15 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400/70 leading-relaxed"
-                            placeholder="Masukkan satu nama per baris..."></textarea>
-                        <button type="button" id="saveBulkBtn"
-                            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition active:scale-95">
-                            Terapkan Perubahan Daftar
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Panel 2: Riwayat Pemenang Door Prize -->
-                <div class="glass-panel rounded-3xl p-5 sm:p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="p-2 rounded-xl bg-amber-500/20 text-amber-400">
-                                <i data-lucide="trophy" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h2 class="font-bold text-base sm:text-lg text-white">Riwayat Pemenang</h2>
-                                <p class="text-xs text-slate-400">Daftar peraih door prize</p>
-                            </div>
-                        </div>
-                        <button id="clearWinnersBtn" type="button" title="Hapus Riwayat Pemenang"
-                            class="hidden text-xs text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-white/5 transition">
-                            Hapus Riwayat
-                        </button>
-                    </div>
-
-                    <div id="winnersListContainer" class="max-h-[230px] overflow-y-auto pr-1 space-y-2">
-                        <!-- Empty State -->
-                        <div id="emptyWinnersState" class="text-center py-8 px-4 rounded-2xl border border-dashed border-white/10 bg-slate-900/30">
-                            <i data-lucide="award" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
-                            <p class="text-sm font-medium text-slate-400">Belum ada pemenang</p>
-                            <p class="text-xs text-slate-500 mt-0.5">Putar roda untuk memilih pemenang pertama!</p>
-                        </div>
-                    </div>
-                </div>
-
-            </aside>
+                </aside>
+            </main>
         </div>
-    </main>
 
-    <!-- WINNER CELEBRATION MODAL -->
+        <!-- Minimal Footer (Hidden in clean view) -->
+        <footer id="minimalFooter" class="hidden mt-8 pt-4 border-t border-white/10 text-center text-xs text-slate-500">
+            Roda Undian Door Prize • Tekan <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono text-[11px]">Spasi</kbd> untuk memutar roda
+        </footer>
+    </div>
+
+    <!-- Winner Announcement Modal -->
     <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-        <div class="animate-modal-pop relative w-full max-w-md rounded-3xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/60 p-6 sm:p-8 text-center shadow-[0_0_60px_rgba(251,191,36,0.3)]">
-            
-            <!-- Top Badge -->
-            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-4">
-                <i data-lucide="party-popper" class="w-4 h-4"></i>
-                Selamat Pemenang Door Prize!
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-7 text-center relative overflow-hidden animate-pop-in border border-amber-400/30">
+            <div class="w-48 h-48 rounded-full bg-amber-400/20 blur-3xl absolute -top-16 left-1/2 -translate-x-1/2 pointer-events-none"></div>
+
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-500 to-pink-600 mx-auto mb-4 flex items-center justify-center shadow-lg shadow-orange-500/30 relative z-10">
+                <i data-lucide="award" class="w-9 h-9 text-slate-950"></i>
             </div>
 
-            <!-- Animated Trophy -->
-            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center shadow-xl shadow-amber-500/30 animate-float">
-                <i data-lucide="trophy" class="w-10 h-10 text-slate-950"></i>
-            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">
+                Selamat! Pemenang Terpilih
+            </span>
 
-            <!-- Winner Name Display -->
-            <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-1">Pemenang Terpilih</p>
-            <h3 id="modalWinnerName" class="font-display text-3xl sm:text-4xl text-white break-words mb-1 drop-shadow">
+            <h3 id="modalWinnerName" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-4 relative z-10">
                 Nama Pemenang
             </h3>
-            <p id="modalWinnerOrder" class="text-xs text-amber-400/90 font-medium mb-4">
-                Pemenang ke-1
-            </p>
 
-            <!-- Won Prize Showcase Box inside Modal -->
-            <div class="mb-6 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-pink-500/20 border border-amber-400/40 flex flex-col items-center">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-2">Berhak Mendapatkan Hadiah:</span>
-                <div id="modalPrizeVisual" class="w-32 h-24 rounded-2xl bg-slate-900/90 border border-white/15 p-2 flex items-center justify-center shadow-lg mb-2 overflow-hidden">
-                    <!-- SVG / Image rendered dynamically -->
+            <!-- Prize Showcase Inside Modal -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-white/10 flex items-center gap-3.5 text-left mb-6 relative z-10">
+                <div id="modalPrizeImageWrap" class="w-16 h-16 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                    <i data-lucide="gift" class="w-7 h-7 text-amber-400"></i>
                 </div>
-                <h4 id="modalPrizeName" class="font-display text-xl sm:text-2xl text-amber-300 drop-shadow">
-                    Pajero Sport
-                </h4>
-                <p id="modalPrizeTag" class="text-[11px] text-slate-300 mt-0.5">
-                    Hadiah Utama • SUV Mewah Impian
-                </p>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Hadiah Door Prize</p>
+                    <p id="modalPrizeTitle" class="text-base font-extrabold text-white truncate">Pajero Sport</p>
+                    <p id="modalPrizeSubtitle" class="text-xs text-slate-400 truncate">Siap diserahkan kepada pemenang</p>
+                </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-col gap-2.5">
-                <button id="removeWinnerBtn" type="button"
-                    class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer">
-                    <i data-lucide="user-minus" class="w-4 h-4"></i>
-                    <span>Hapus dari Roda & Lanjut</span>
+            <div class="flex flex-col sm:flex-row gap-2.5 relative z-10">
+                <button type="button" id="keepAndCloseModalBtn"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-100 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+                    Simpan di Roda
                 </button>
-
-                <button id="keepWinnerBtn" type="button"
-                    class="w-full py-3 px-4 rounded-xl bg-slate-700/80 hover:bg-slate-700 border border-white/10 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Tetap Simpan di Roda</span>
+                <button type="button" id="removeWinnerAndContinueBtn"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:via-orange-400 hover:to-pink-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-orange-500/25 transition active:scale-95 cursor-pointer">
+                    Hapus &amp; Lanjut
                 </button>
             </div>
         </div>
@@ -470,1255 +423,1045 @@
 
     <script>
         // =========================================================================
-        // 1. INITIAL DATA & APPLICATION STATE
+        // 1. INITIAL DATA & CONSTANTS
         // =========================================================================
         const INITIAL_PARTICIPANTS = [
-            "Bambang Sihombing",
-            "Tina",
-            "Diyah",
-            "Nofa",
-            "Suwanti",
-            "Nugie",
-            "Hajran",
-            "Adit",
-            "Yudi",
-            "Endang",
-            "Hadi",
-            "Intan",
-            "Roli",
-            "Sarah"
+            'Bambang Sihombing',
+            'Tina',
+            'Diyah',
+            'Nofa',
+            'Suwanti',
+            'Nugie',
+            'Hajran',
+            'Adit',
+            'Yudi',
+            'Endang',
+            'Hadi',
+            'Intan',
+            'Roli',
+            'Sarah',
         ];
-
-        // Palet warna cerah & kontras tinggi untuk segmen roda
-        const WHEEL_COLORS = [
-            "#EF4444", // Red 500
-            "#F97316", // Orange 500
-            "#F59E0B", // Amber 500
-            "#10B981", // Emerald 500
-            "#06B6D4", // Cyan 500
-            "#3B82F6", // Blue 500
-            "#6366F1", // Indigo 500
-            "#8B5CF6", // Violet 500
-            "#EC4899", // Pink 500
-            "#14B8A6", // Teal 500
-            "#E11D48", // Rose 600
-            "#84CC16", // Lime 500
-            "#0284C7", // Sky 600
-            "#9333EA"  // Purple 600
-        ];
-
-        // =========================================================================
-        // 1B. CUSTOM SVG ILLUSTRATIONS FOR DOOR PRIZES
-        // =========================================================================
-        const PRIZE_SVG_LIBRARY = {
-            // 1. Pajero Sport (SUV Mewah Gagah dengan Kilau & Grille Dinamis)
-            pajero: `
-                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="suvBody" x1="15" y1="30" x2="165" y2="85" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#F8FAFC"/>
-                            <stop offset="50%" stop-color="#CBD5E1"/>
-                            <stop offset="100%" stop-color="#64748B"/>
-                        </linearGradient>
-                        <linearGradient id="suvGlass" x1="45" y1="26" x2="135" y2="52" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#0EA5E9"/>
-                            <stop offset="100%" stop-color="#1E293B"/>
-                        </linearGradient>
-                    </defs>
-                    <!-- Shadow -->
-                    <ellipse cx="90" cy="95" rx="76" ry="7" fill="#020617" fill-opacity="0.65"/>
-                    <!-- Sparkles -->
-                    <path d="M22 22L24 27L29 29L24 31L22 36L20 31L15 29L20 27L22 22Z" fill="#FDE047"/>
-                    <path d="M156 16L157.5 20L161.5 21.5L157.5 23L156 27L154.5 23L150.5 21.5L154.5 20L156 16Z" fill="#FDE047"/>
-                    <!-- Roof Rack -->
-                    <path d="M46 25H118" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
-                    <!-- SUV Body Silhouette -->
-                    <path d="M22 68L26 48C28 42 34 39 42 38L56 26H118C126 26 134 32 140 41L158 46C164 48 167 53 167 60V76C167 80 163 83 158 83H24C19 83 17 79 18 74L22 68Z" fill="url(#suvBody)" stroke="#334155" stroke-width="2"/>
-                    <!-- Windows -->
-                    <path d="M58 30H84V44H46L58 30Z" fill="url(#suvGlass)"/>
-                    <path d="M89 30H115C120 30 125 34 129 44H89V30Z" fill="url(#suvGlass)"/>
-                    <!-- Dynamic Shield Chrome Grille & LED Headlight -->
-                    <path d="M155 48L166 51L164 62L153 59Z" fill="#38BDF8"/>
-                    <path d="M161 52H167V68H161V52Z" fill="#E2E8F0"/>
-                    <!-- Red Tail Light -->
-                    <path d="M19 49H25V62H18L19 49Z" fill="#EF4444"/>
-                    <!-- Side Step & Cladding -->
-                    <rect x="34" y="79" width="112" height="5" rx="2.5" fill="#1E293B"/>
-                    <!-- Wheel Arches -->
-                    <path d="M32 83C32 69 56 69 56 83" fill="#0F172A"/>
-                    <path d="M122 83C122 69 146 69 146 83" fill="#0F172A"/>
-                    <!-- Front & Rear Alloy Wheels -->
-                    <circle cx="44" cy="82" r="13" fill="#0F172A" stroke="#475569" stroke-width="2.5"/>
-                    <circle cx="44" cy="82" r="7" fill="#CBD5E1"/>
-                    <circle cx="44" cy="82" r="2.5" fill="#0F172A"/>
-                    <circle cx="134" cy="82" r="13" fill="#0F172A" stroke="#475569" stroke-width="2.5"/>
-                    <circle cx="134" cy="82" r="7" fill="#CBD5E1"/>
-                    <circle cx="134" cy="82" r="2.5" fill="#0F172A"/>
-                    <!-- Badge Text -->
-                    <rect x="64" y="54" width="52" height="12" rx="4" fill="#0F172A" fill-opacity="0.75"/>
-                    <text x="90" y="62.5" text-anchor="middle" fill="#FDE047" font-size="7" font-weight="800" font-family="sans-serif">PAJERO SPORT</text>
-                </svg>
-            `,
-            // 2. 1 Set Sempak Berenda (Ilustrasi Jenaka & Menggemaskan dengan Renda & Pita)
-            sempak: `
-                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="lacePink" x1="40" y1="20" x2="140" y2="95" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#F472B6"/>
-                            <stop offset="55%" stop-color="#EC4899"/>
-                            <stop offset="100%" stop-color="#BE185D"/>
-                        </linearGradient>
-                    </defs>
-                    <!-- Hanger Hook -->
-                    <path d="M90 8C90 4 96 4 96 9C96 12 90 14 90 18" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M46 28L90 17L134 28" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
-                    <!-- Scalloped Lace Top Trim -->
-                    <path d="M42 29C46 25 50 25 54 29C58 25 62 25 66 29C70 25 74 25 78 29C82 25 86 25 90 29C94 25 98 25 102 29C106 25 110 25 114 29C118 25 122 25 126 29C130 25 134 25 138 29" stroke="#FCE7F3" stroke-width="3.5" stroke-linecap="round"/>
-                    <!-- Main Briefs Shape -->
-                    <path d="M43 30H137L141 48C123 53 108 69 102 91H78C72 69 57 53 39 48L43 30Z" fill="url(#lacePink)" stroke="#FBCFE8" stroke-width="2"/>
-                    <!-- Cute Polka Dots -->
-                    <circle cx="64" cy="44" r="2.5" fill="#FCE7F3" fill-opacity="0.7"/>
-                    <circle cx="116" cy="44" r="2.5" fill="#FCE7F3" fill-opacity="0.7"/>
-                    <circle cx="90" cy="64" r="3" fill="#FCE7F3" fill-opacity="0.75"/>
-                    <circle cx="80" cy="77" r="2" fill="#FCE7F3" fill-opacity="0.7"/>
-                    <circle cx="100" cy="77" r="2" fill="#FCE7F3" fill-opacity="0.7"/>
-                    <!-- Frilly Leg Lace Trim (Left & Right) -->
-                    <path d="M39 48C45 54 49 59 55 64C60 70 65 76 70 83C73 87 75 90 78 91" stroke="#FFF1F2" stroke-width="3.5" stroke-dasharray="3 3" stroke-linecap="round"/>
-                    <path d="M141 48C135 54 131 59 125 64C120 70 115 76 110 83C107 87 105 90 102 91" stroke="#FFF1F2" stroke-width="3.5" stroke-dasharray="3 3" stroke-linecap="round"/>
-                    <!-- Center Satin Ribbon Bow -->
-                    <path d="M90 36L80 30V42L90 36Z" fill="#FDE047"/>
-                    <path d="M90 36L100 30V42L90 36Z" fill="#FDE047"/>
-                    <circle cx="90" cy="36" r="3" fill="#F59E0B"/>
-                    <!-- Comedy Hearts -->
-                    <path d="M27 42C27 39 31 39 31 42C31 39 35 39 35 42C35 46 31 49 31 49C31 49 27 46 27 42Z" fill="#FB7185"/>
-                    <path d="M147 36C147 33 151 33 151 36C151 33 155 33 155 36C155 40 151 43 151 43C151 43 147 40 147 36Z" fill="#FB7185"/>
-                    <text x="90" y="104" text-anchor="middle" fill="#FBCFE8" font-size="7.5" font-weight="800" font-family="sans-serif">EDISI RENDA LIMITED</text>
-                </svg>
-            `,
-            // 3. Sepeda Listrik (Modern E-Bike dengan Keranjang & Baterai)
-            ebike: `
-                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <ellipse cx="90" cy="96" rx="70" ry="6" fill="#020617" fill-opacity="0.6"/>
-                    <!-- Rear & Front Wheels -->
-                    <circle cx="48" cy="76" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
-                    <circle cx="48" cy="76" r="9" stroke="#94A3B8" stroke-width="2"/>
-                    <circle cx="132" cy="76" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
-                    <circle cx="132" cy="76" r="9" stroke="#94A3B8" stroke-width="2"/>
-                    <!-- Frame & Step-through Deck -->
-                    <path d="M48 76L68 48H96L114 74H72L48 76Z" fill="#06B6D4" stroke="#E0F2FE" stroke-width="2" stroke-linejoin="round"/>
-                    <!-- Battery Pack -->
-                    <rect x="64" y="51" width="14" height="22" rx="3" fill="#1E293B" stroke="#FDE047" stroke-width="1.5"/>
-                    <path d="M72 56L69 62H73L70 68" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <!-- Front Fork & Handlebar -->
-                    <path d="M132 76L116 32L104 28" stroke="#E2E8F0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <!-- Headlight -->
-                    <circle cx="123" cy="40" r="4.5" fill="#FDE047"/>
-                    <!-- Front Basket -->
-                    <path d="M124 44H142L139 58H125L124 44Z" fill="#334155" stroke="#94A3B8" stroke-width="1.8"/>
-                    <!-- Saddle Seat & Rear Pillion -->
-                    <path d="M62 45H78" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
-                    <rect x="40" y="52" width="20" height="6" rx="3" fill="#0F172A"/>
-                    <!-- Pedal -->
-                    <circle cx="86" cy="74" r="5" fill="#F59E0B"/>
-                    <!-- Lightning Icon Badge -->
-                    <circle cx="154" cy="24" r="11" fill="#F59E0B" fill-opacity="0.25" stroke="#FBBF24" stroke-width="1.5"/>
-                    <path d="M155 17L150 25H155L153 31L159 23H154L155 17Z" fill="#FDE047"/>
-                </svg>
-            `,
-            // 4. Payung Cantik (Payung Pelangi Warna-warni dengan Gagang Melengkung)
-            umbrella: `
-                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Decorative Raindrops / Sparkles -->
-                    <circle cx="34" cy="24" r="2.5" fill="#38BDF8"/>
-                    <circle cx="146" cy="28" r="2.5" fill="#F472B6"/>
-                    <circle cx="152" cy="54" r="2" fill="#FDE047"/>
-                    <circle cx="28" cy="56" r="2" fill="#A78BFA"/>
-                    <!-- Top Tip -->
-                    <path d="M90 10V18" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
-                    <!-- Canopy Left Panel (Coral/Pink) -->
-                    <path d="M90 18C62 18 42 35 38 56C47 51 56 51 64 56C68 36 78 22 90 18Z" fill="#FB7185"/>
-                    <!-- Canopy Center-Left Panel (Amber/Gold) -->
-                    <path d="M90 18C78 22 68 36 64 56C73 51 82 51 90 56V18Z" fill="#FBBF24"/>
-                    <!-- Canopy Center-Right Panel (Emerald/Teal) -->
-                    <path d="M90 18V56C98 51 107 51 116 56C112 36 102 22 90 18Z" fill="#34D399"/>
-                    <!-- Canopy Right Panel (Violet/Sky) -->
-                    <path d="M90 18C102 22 112 36 116 56C124 51 133 51 142 56C138 35 118 18 90 18Z" fill="#818CF8"/>
-                    <!-- Canopy Outline -->
-                    <path d="M38 56C42 35 62 18 90 18C118 18 138 35 142 56C133 51 124 51 116 56C107 51 98 51 90 56C82 51 73 51 64 56C56 51 47 51 38 56Z" stroke="#FFFBEB" stroke-width="2" stroke-linejoin="round"/>
-                    <!-- J-Hook Handle -->
-                    <path d="M90 54V87C90 93 85 97 80 97C75 97 71 93 71 88" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
-                    <!-- Cute Ribbon on Handle -->
-                    <path d="M90 66L83 62V70L90 66Z" fill="#F472B6"/>
-                    <path d="M90 66L97 62V70L90 66Z" fill="#F472B6"/>
-                </svg>
-            `,
-            // 5. Fallback / Kado Spesial
-            giftbox: `
-                <svg viewBox="0 0 180 110" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="52" y="44" width="76" height="50" rx="8" fill="#6366F1" stroke="#C7D2FE" stroke-width="2"/>
-                    <rect x="46" y="32" width="88" height="16" rx="5" fill="#818CF8" stroke="#E0E7FF" stroke-width="2"/>
-                    <rect x="84" y="32" width="12" height="62" fill="#FBBF24"/>
-                    <path d="M90 32C78 16 64 20 70 32H90Z" fill="#F59E0B"/>
-                    <path d="M90 32C102 16 116 20 110 32H90Z" fill="#F59E0B"/>
-                </svg>
-            `
-        };
 
         const INITIAL_PRIZES = [
             {
-                id: 'prize-1',
+                id: 'prize-pajero',
                 name: 'Pajero Sport',
-                tag: 'Hadiah Utama • SUV Mewah',
-                iconKey: 'pajero',
-                customImage: null
+                imageUrl: '',
+                fallbackIcon: 'car',
+                accent: 'from-amber-400/25 to-orange-500/20',
             },
             {
-                id: 'prize-2',
+                id: 'prize-sempak-berenda',
                 name: '1 Set Sempak Berenda',
-                tag: 'Hadiah Spesial • Edisi Terbatas',
-                iconKey: 'sempak',
-                customImage: null
+                imageUrl: '',
+                fallbackIcon: 'sparkles',
+                accent: 'from-pink-400/25 to-rose-500/20',
             },
             {
-                id: 'prize-3',
+                id: 'prize-sepeda-listrik',
                 name: 'Sepeda Listrik',
-                tag: 'Hadiah Favorit • Ramah Lingkungan',
-                iconKey: 'ebike',
-                customImage: null
+                imageUrl: '',
+                fallbackIcon: 'bike',
+                accent: 'from-cyan-400/25 to-sky-500/20',
             },
             {
-                id: 'prize-4',
+                id: 'prize-payung-cantik',
                 name: 'Payung Cantik',
-                tag: 'Hadiah Hiburan • Sedia Sebelum Hujan',
-                iconKey: 'umbrella',
-                customImage: null
-            }
+                imageUrl: '',
+                fallbackIcon: 'umbrella',
+                accent: 'from-fuchsia-400/25 to-purple-500/20',
+            },
         ];
 
+        const WHEEL_COLORS = [
+            '#F59E0B', // Amber
+            '#EC4899', // Pink
+            '#06B6D4', // Cyan
+            '#8B5CF6', // Violet
+            '#10B981', // Emerald
+            '#F97316', // Orange
+            '#3B82F6', // Blue
+            '#F43F5E', // Rose
+            '#14B8A6', // Teal
+            '#A855F7', // Purple
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let isMenuHidden = true; // Clean spinning wheel view by default
         let participants = [...INITIAL_PARTICIPANTS];
-        let prizes = JSON.parse(JSON.stringify(INITIAL_PRIZES));
+        let prizes = INITIAL_PRIZES.map((p) => ({ ...p }));
         let selectedPrizeId = INITIAL_PRIZES[0].id;
-        let isRandomPrizeMode = false;
-        let winnersHistory = [];
-        let currentRotation = 0; // dalam radian
-        let isSpinning = false;
+        let randomPrizeMode = false;
+        let autoRemoveWinner = false;
+        let spinDurationSec = 5.2;
         let soundEnabled = true;
-        let currentWinner = null;
-        let lastTickIndex = -1;
+        let winnerHistory = [];
+
+        // Wheel Physics & Animation State
+        let currentRotation = 0; // radians
+        let isSpinning = false;
+        let spinAnimFrame = null;
+        let lastTickSegmentIndex = -1;
+        let pendingWinner = null;
 
         // =========================================================================
-        // 2. WEB AUDIO API SOUND SYNTHESIZER (No external audio files needed)
+        // 3. DOM REFERENCES
         // =========================================================================
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-            }
-
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) {
-                        this.ctx = new AudioContext();
-                    }
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
-
-            // Suara klik kayu/pin saat jarum melewati batas segmen
-            playTick() {
-                if (!soundEnabled) return;
-                this.init();
-                if (!this.ctx) return;
-
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(680, now);
-                osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
-
-                gain.gain.setValueAtTime(0.28, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-
-                osc.start(now);
-                osc.stop(now + 0.05);
-            }
-
-            // Suara fanfare meriah saat pemenang terpilih
-            playFanfare() {
-                if (!soundEnabled) return;
-                this.init();
-                if (!this.ctx) return;
-
-                const now = this.ctx.currentTime;
-                // Arpeggio C Major: C5, E5, G5, C6
-                const notes = [
-                    { freq: 523.25, time: 0.00, dur: 0.14 },
-                    { freq: 659.25, time: 0.11, dur: 0.14 },
-                    { freq: 783.99, time: 0.22, dur: 0.14 },
-                    { freq: 1046.50, time: 0.34, dur: 0.55 }
-                ];
-
-                notes.forEach(note => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(note.freq, now + note.time);
-
-                    // Lowpass filter agar suara brass/fanfare terasa hangat
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(2400, now + note.time);
-
-                    gain.gain.setValueAtTime(0.001, now + note.time);
-                    gain.gain.linearRampToValueAtTime(0.22, now + note.time + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + note.time + note.dur);
-
-                    osc.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(this.ctx.destination);
-
-                    osc.start(now + note.time);
-                    osc.stop(now + note.time + note.dur + 0.02);
-                });
-            }
-        }
-
-        const soundEngine = new SoundEngine();
-
-        // =========================================================================
-        // 3. DOM ELEMENTS
-        // =========================================================================
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const wheelContainer = document.getElementById('wheelContainer');
-        const wheelPointer = document.getElementById('wheelPointer');
-        const spinBtn = document.getElementById('spinBtn');
-        const statusBanner = document.getElementById('statusBanner');
-
-        const headerCount = document.getElementById('headerCount');
-        const badgeCount = document.getElementById('badgeCount');
+        const topHeader = document.getElementById('topHeader');
+        const headerSubtitle = document.getElementById('headerSubtitle');
+        const activeCountBadgeWrap = document.getElementById('activeCountBadgeWrap');
+        const activeCountBadge = document.getElementById('activeCountBadge');
+        const toggleMenuBtn = document.getElementById('toggleMenuBtn');
+        const toggleMenuIcon = document.getElementById('toggleMenuIcon');
+        const toggleMenuText = document.getElementById('toggleMenuText');
         const soundToggleBtn = document.getElementById('soundToggleBtn');
         const soundIcon = document.getElementById('soundIcon');
-        const soundLabel = document.getElementById('soundLabel');
 
-        const addParticipantForm = document.getElementById('addParticipantForm');
-        const newParticipantInput = document.getElementById('newParticipantInput');
-        const listViewContainer = document.getElementById('listViewContainer');
-        const bulkViewContainer = document.getElementById('bulkViewContainer');
-        const bulkTextarea = document.getElementById('bulkTextarea');
-        const tabListView = document.getElementById('tabListView');
-        const tabBulkView = document.getElementById('tabBulkView');
-        const saveBulkBtn = document.getElementById('saveBulkBtn');
-        const clearAllBtn = document.getElementById('clearAllBtn');
+        const mainGrid = document.getElementById('mainGrid');
+        const wheelStage = document.getElementById('wheelStage');
+        const wheelWrapper = document.getElementById('wheelWrapper');
+        const wheelCanvas = document.getElementById('wheelCanvas');
+        const ctx = wheelCanvas.getContext('2d');
+        const centerSpinBtn = document.getElementById('centerSpinBtn');
+        const spinBtn = document.getElementById('spinBtn');
+        const spinBtnText = document.getElementById('spinBtnText');
+
+        const activePrizeBanner = document.getElementById('activePrizeBanner');
+        const activePrizeVisual = document.getElementById('activePrizeVisual');
+        const activePrizeModeBadge = document.getElementById('activePrizeModeBadge');
+        const activePrizeTitle = document.getElementById('activePrizeTitle');
+        const activePrizeDesc = document.getElementById('activePrizeDesc');
+
+        const wheelQuickBar = document.getElementById('wheelQuickBar');
+        const wheelReadyCount = document.getElementById('wheelReadyCount');
         const quickShuffleBtn = document.getElementById('quickShuffleBtn');
         const quickResetBtn = document.getElementById('quickResetBtn');
 
-        const winnersListContainer = document.getElementById('winnersListContainer');
-        const emptyWinnersState = document.getElementById('emptyWinnersState');
-        const clearWinnersBtn = document.getElementById('clearWinnersBtn');
+        const hiddenMenusDrawer = document.getElementById('hiddenMenusDrawer');
+        const minimalFooter = document.getElementById('minimalFooter');
 
+        // Prize Elements
+        const randomPrizeModeBtn = document.getElementById('randomPrizeModeBtn');
+        const randomPrizeModeLabel = document.getElementById('randomPrizeModeLabel');
+        const addPrizeForm = document.getElementById('addPrizeForm');
+        const newPrizeNameInput = document.getElementById('newPrizeNameInput');
+        const newPrizeImageInput = document.getElementById('newPrizeImageInput');
+        const prizeListContainer = document.getElementById('prizeListContainer');
+
+        // Participant Elements
+        const participantCounterPill = document.getElementById('participantCounterPill');
+        const addParticipantForm = document.getElementById('addParticipantForm');
+        const newParticipantInput = document.getElementById('newParticipantInput');
+        const shuffleParticipantsBtn = document.getElementById('shuffleParticipantsBtn');
+        const toggleBulkEditBtn = document.getElementById('toggleBulkEditBtn');
+        const resetParticipantsBtn = document.getElementById('resetParticipantsBtn');
+        const bulkEditPanel = document.getElementById('bulkEditPanel');
+        const bulkParticipantsTextarea = document.getElementById('bulkParticipantsTextarea');
+        const cancelBulkEditBtn = document.getElementById('cancelBulkEditBtn');
+        const saveBulkEditBtn = document.getElementById('saveBulkEditBtn');
+        const participantsListContainer = document.getElementById('participantsListContainer');
+
+        // Settings Elements
+        const autoRemoveWinnerToggle = document.getElementById('autoRemoveWinnerToggle');
+        const spinDurationSlider = document.getElementById('spinDurationSlider');
+        const spinDurationLabel = document.getElementById('spinDurationLabel');
+
+        // History Elements
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const winnerHistoryContainer = document.getElementById('winnerHistoryContainer');
+
+        // Modal Elements
         const winnerModal = document.getElementById('winnerModal');
         const modalWinnerName = document.getElementById('modalWinnerName');
-        const modalWinnerOrder = document.getElementById('modalWinnerOrder');
-        const modalPrizeVisual = document.getElementById('modalPrizeVisual');
-        const modalPrizeName = document.getElementById('modalPrizeName');
-        const modalPrizeTag = document.getElementById('modalPrizeTag');
-        const removeWinnerBtn = document.getElementById('removeWinnerBtn');
-        const keepWinnerBtn = document.getElementById('keepWinnerBtn');
+        const modalPrizeImageWrap = document.getElementById('modalPrizeImageWrap');
+        const modalPrizeTitle = document.getElementById('modalPrizeTitle');
+        const modalPrizeSubtitle = document.getElementById('modalPrizeSubtitle');
+        const keepAndCloseModalBtn = document.getElementById('keepAndCloseModalBtn');
+        const removeWinnerAndContinueBtn = document.getElementById('removeWinnerAndContinueBtn');
 
-        // Prize DOM Elements
-        const activePrizeVisual = document.getElementById('activePrizeVisual');
-        const activePrizeTitle = document.getElementById('activePrizeTitle');
-        const activePrizeDesc = document.getElementById('activePrizeDesc');
-        const activePrizeModeBadge = document.getElementById('activePrizeModeBadge');
-        const scrollToPrizesBtn = document.getElementById('scrollToPrizesBtn');
-        const prizePanelSection = document.getElementById('prizePanelSection');
-        const prizesGridContainer = document.getElementById('prizesGridContainer');
-        const randomPrizeToggle = document.getElementById('randomPrizeToggle');
-        const toggleManagePrizesBtn = document.getElementById('toggleManagePrizesBtn');
-        const managePrizesLabel = document.getElementById('managePrizesLabel');
-        const managePrizesDrawer = document.getElementById('managePrizesDrawer');
-        const resetDefaultPrizesBtn = document.getElementById('resetDefaultPrizesBtn');
-        const prizeForm = document.getElementById('prizeForm');
-        const prizeFormTitle = document.getElementById('prizeFormTitle');
-        const editPrizeId = document.getElementById('editPrizeId');
-        const prizeNameInput = document.getElementById('prizeNameInput');
-        const prizeTagInput = document.getElementById('prizeTagInput');
-        const prizeIconSelect = document.getElementById('prizeIconSelect');
-        const prizeImageUpload = document.getElementById('prizeImageUpload');
-        const cancelEditPrizeBtn = document.getElementById('cancelEditPrizeBtn');
-        const toastContainer = document.getElementById('toastContainer');
+        // Confetti Elements
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
 
         // =========================================================================
-        // 4. TOAST NOTIFICATION HELPER
+        // 4. TOAST & AUDIO ENGINE (WEB AUDIO API)
         // =========================================================================
         function showToast(message, type = 'info') {
-            if (!toastContainer) return;
-            const colors = {
-                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
-                warning: 'bg-amber-950/90 border-amber-500/50 text-amber-200',
-                info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
-            };
-            const icons = {
-                success: 'check-circle-2',
-                warning: 'alert-triangle',
-                info: 'info'
-            };
-
+            const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
-                <span>${escapeHtml(message)}</span>
-            `;
-
-            toastContainer.appendChild(toast);
-            lucide.createIcons();
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
+            const styles = {
+                info: 'bg-slate-900/95 border-sky-400/40 text-sky-200',
+                success: 'bg-slate-900/95 border-emerald-400/40 text-emerald-200',
+                warn: 'bg-slate-900/95 border-amber-400/40 text-amber-200',
+            };
+            toast.className = `px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-semibold backdrop-blur-md animate-pop-in ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
 
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2400);
+        }
+
+        let audioCtx = null;
+        function ensureAudioContext() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTickSound() {
+            const ctxAudio = ensureAudioContext();
+            if (!ctxAudio) return;
+            try {
+                const osc = ctxAudio.createOscillator();
+                const gain = ctxAudio.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(760, ctxAudio.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(240, ctxAudio.currentTime + 0.035);
+
+                gain.gain.setValueAtTime(0.09, ctxAudio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 0.035);
+
+                osc.connect(gain);
+                gain.connect(ctxAudio.destination);
+                osc.start();
+                osc.stop(ctxAudio.currentTime + 0.04);
+            } catch (_) {}
+        }
+
+        function playWinFanfare() {
+            const ctxAudio = ensureAudioContext();
+            if (!ctxAudio) return;
+            try {
+                const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const start = ctxAudio.currentTime + idx * 0.11;
+                    const osc = ctxAudio.createOscillator();
+                    const gain = ctxAudio.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, start);
+
+                    gain.gain.setValueAtTime(0.001, start);
+                    gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(ctxAudio.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.48);
+                });
+            } catch (_) {}
         }
 
         // =========================================================================
-        // 5. CANVAS WHEEL RENDERING
+        // 5. CLEAN MENU VIEW STATE
         // =========================================================================
-        function resizeCanvas() {
-            const rect = wheelContainer.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            const size = Math.floor(rect.width);
+        function applyCleanMenuState() {
+            if (isMenuHidden) {
+                // Clean view: only Spinning Wheel + minimal header controls
+                topHeader.className = 'flex items-center justify-between gap-3 mb-1 pb-2 border-b border-transparent transition-all duration-300';
+                headerSubtitle.classList.add('hidden');
+                activeCountBadgeWrap.classList.add('hidden');
+                activeCountBadgeWrap.classList.remove('flex');
+                toggleMenuText.classList.add('hidden');
+                toggleMenuText.textContent = 'Menu';
+                toggleMenuIcon.setAttribute('data-lucide', 'sliders-horizontal');
 
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
+                activePrizeBanner.classList.add('hidden');
+                activePrizeBanner.classList.remove('flex');
+                wheelQuickBar.classList.add('hidden');
+                hiddenMenusDrawer.classList.add('hidden');
+                minimalFooter.classList.add('hidden');
+
+                mainGrid.className = 'grid grid-cols-1 items-center justify-items-center transition-all duration-300';
+                wheelStage.className = 'w-full max-w-xl flex flex-col items-center justify-center py-2 sm:py-4 relative';
+            } else {
+                // Full menu view opened by user
+                topHeader.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 pb-4 border-b border-white/10 transition-all duration-300';
+                headerSubtitle.classList.remove('hidden');
+                activeCountBadgeWrap.classList.remove('hidden');
+                activeCountBadgeWrap.classList.add('flex');
+                toggleMenuText.classList.remove('hidden');
+                toggleMenuText.textContent = 'Sembunyikan Menu';
+                toggleMenuIcon.setAttribute('data-lucide', 'x');
+
+                activePrizeBanner.classList.remove('hidden');
+                activePrizeBanner.classList.add('flex');
+                wheelQuickBar.classList.remove('hidden');
+                hiddenMenusDrawer.classList.remove('hidden');
+                minimalFooter.classList.remove('hidden');
+
+                mainGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-all duration-300';
+                wheelStage.className = 'lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 lg:p-7 flex flex-col items-center relative overflow-hidden w-full';
+            }
+
+            lucide.createIcons();
+            resizeWheelCanvas();
+        }
+
+        toggleMenuBtn.addEventListener('click', () => {
+            isMenuHidden = !isMenuHidden;
+            applyCleanMenuState();
+            showToast(
+                isMenuHidden
+                    ? 'Mode bersih aktif: hanya Spinning Wheel yang tampil'
+                    : 'Menu hadiah, peserta & pengaturan dibuka',
+                'info'
+            );
+        });
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundIcon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+            soundIcon.className = `w-4 h-4 ${soundEnabled ? 'text-emerald-400' : 'text-slate-500'}`;
+            lucide.createIcons();
+            if (soundEnabled) ensureAudioContext();
+            showToast(soundEnabled ? 'Suara diaktifkan' : 'Suara dimatikan', 'info');
+        });
+
+        // =========================================================================
+        // 6. SPINNING WHEEL RENDERING & PHYSICS
+        // =========================================================================
+        function resizeWheelCanvas() {
+            const rect = wheelWrapper.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(rect.width - 16));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            wheelCanvas.width = size * dpr;
+            wheelCanvas.height = size * dpr;
+            wheelCanvas.style.width = `${size}px`;
+            wheelCanvas.style.height = `${size}px`;
+
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawWheel();
+            drawWheel(size);
         }
 
-        function drawWheel() {
-            const rect = wheelContainer.getBoundingClientRect();
-            const size = rect.width;
-            if (size <= 0) return;
-
-            const centerX = size / 2;
-            const centerY = size / 2;
-            const outerRadius = (size / 2) - 8;
+        function drawWheel(size) {
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size / 2 - 4;
 
             ctx.clearRect(0, 0, size, size);
 
-            // Outer Decorative Ring
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, outerRadius + 5, 0, Math.PI * 2);
-            ctx.fillStyle = '#1e293b';
-            ctx.fill();
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = '#f59e0b';
-            ctx.stroke();
-            ctx.restore();
-
-            const count = participants.length;
-
-            // Jika peserta kosong
-            if (count === 0) {
-                ctx.save();
+            if (!participants.length) {
                 ctx.beginPath();
-                ctx.arc(centerX, centerY, outerRadius, 0, Math.PI * 2);
-                ctx.fillStyle = '#0f172a';
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e293b';
                 ctx.fill();
-
                 ctx.fillStyle = '#94a3b8';
-                ctx.font = '600 15px "Plus Jakarta Sans", sans-serif';
+                ctx.font = '700 14px Inter, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('Tambahkan nama peserta', centerX, centerY - 35);
-                ctx.fillText('untuk mulai mengundi', centerX, centerY - 15);
-                ctx.restore();
+                ctx.fillText('Belum ada peserta', cx, cy - 38);
                 return;
             }
 
-            const arc = (Math.PI * 2) / count;
+            const count = participants.length;
+            const arcAngle = (Math.PI * 2) / count;
 
             for (let i = 0; i < count; i++) {
-                const startAngle = currentRotation + i * arc;
-                const endAngle = startAngle + arc;
-                const color = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                const startAngle = currentRotation + i * arcAngle;
+                const endAngle = startAngle + arcAngle;
+                const baseColor = WHEEL_COLORS[i % WHEEL_COLORS.length];
 
-                // Draw Slice
-                ctx.save();
+                // Segment fill
                 ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, outerRadius, startAngle, endAngle);
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
                 ctx.closePath();
-                ctx.fillStyle = color;
+                ctx.fillStyle = baseColor;
                 ctx.fill();
 
-                // Slice Border
-                ctx.lineWidth = count > 24 ? 1 : 2;
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                // Subtle radial sheen
+                const grad = ctx.createRadialGradient(cx, cy, radius * 0.12, cx, cy, radius);
+                grad.addColorStop(0, 'rgba(255,255,255,0.16)');
+                grad.addColorStop(1, 'rgba(15,23,42,0.22)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Segment border
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
                 ctx.stroke();
 
-                // Draw Participant Name
-                ctx.translate(centerX, centerY);
-                ctx.rotate(startAngle + arc / 2);
-
+                // Participant label
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arcAngle / 2);
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
+
+                const fontSize = count > 18 ? 11 : count > 12 ? 12.5 : 14;
+                ctx.font = `800 ${fontSize}px Inter, sans-serif`;
                 ctx.fillStyle = '#ffffff';
-
-                // Dynamic font size based on participant count & canvas width
-                const baseFontSize = Math.max(10, Math.min(17, Math.floor((size / 26) - (count * 0.16))));
-                ctx.font = `700 ${baseFontSize}px "Plus Jakarta Sans", sans-serif`;
-
-                // Subtle text shadow for crisp legibility
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
                 ctx.shadowBlur = 4;
-                ctx.shadowOffsetX = 1;
+                ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 1;
 
+                const maxTextWidth = radius * 0.62;
                 let label = participants[i];
-                const maxTextWidth = outerRadius * 0.62;
-                if (ctx.measureText(label).width > maxTextWidth) {
-                    while (label.length > 3 && ctx.measureText(label + '…').width > maxTextWidth) {
-                        label = label.slice(0, -1);
-                    }
-                    label += '…';
+                while (ctx.measureText(label).width > maxTextWidth && label.length > 3) {
+                    label = label.slice(0, -1);
+                }
+                if (label !== participants[i]) {
+                    label = `${label.slice(0, -1)}…`;
                 }
 
-                ctx.fillText(label, outerRadius - 22, 0);
+                ctx.fillText(label, radius - 18, 0);
                 ctx.restore();
             }
 
-            // Draw Decorative Rim Pegs (Titik lampu/pin di pinggir roda)
-            for (let i = 0; i < count; i++) {
-                const pegAngle = currentRotation + i * arc;
-                const pegX = centerX + Math.cos(pegAngle) * (outerRadius - 5);
-                const pegY = centerY + Math.sin(pegAngle) * (outerRadius - 5);
-
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(pegX, pegY, count > 25 ? 2 : 3.5, 0, Math.PI * 2);
-                ctx.fillStyle = '#fef08a';
-                ctx.fill();
-                ctx.restore();
-            }
+            // Outer rim highlight
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 251, 235, 0.45)';
+            ctx.stroke();
         }
 
-        // =========================================================================
-        // 6. SPIN PHYSICS & WINNER CALCULATION
-        // =========================================================================
-        function getSegmentIndexAtPointer(rotationAngle) {
+        /**
+         * Pointer sits at top (-Math.PI / 2).
+         * Returns the participant index currently beneath the top pointer.
+         */
+        function getWinnerIndexAtPointer(rotation) {
             const count = participants.length;
-            if (count === 0) return -1;
-            const arc = (Math.PI * 2) / count;
-            // Pointer berada pada sudut 0 radian (kanan / jam 3)
-            const normalized = ((2 * Math.PI) - (rotationAngle % (2 * Math.PI))) % (2 * Math.PI);
-            return Math.floor(normalized / arc) % count;
+            if (!count) return -1;
+            const arcAngle = (Math.PI * 2) / count;
+            const pointerAngle = -Math.PI / 2;
+            const normalized = (((pointerAngle - rotation) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            return Math.floor(normalized / arcAngle) % count;
         }
 
-        function spinWheel() {
+        function easeOutQuart(t) {
+            return 1 - Math.pow(1 - t, 4);
+        }
+
+        function startSpin() {
             if (isSpinning) return;
-            if (participants.length === 0) {
-                showToast('Daftar peserta masih kosong! Tambahkan nama terlebih dahulu.', 'warning');
+            if (!participants.length) {
+                showToast('Tambahkan minimal 1 peserta terlebih dahulu!', 'warn');
+                return;
+            }
+            if (!prizes.length) {
+                showToast('Tambahkan minimal 1 hadiah door prize terlebih dahulu!', 'warn');
                 return;
             }
 
-            soundEngine.init();
+            ensureAudioContext();
             isSpinning = true;
-            setControlsDisabled(true);
-            statusBanner.innerHTML = `<span class="text-amber-400 font-semibold animate-pulse">Sedang mengundi... Semoga beruntung!</span>`;
+            spinBtn.disabled = true;
+            centerSpinBtn.disabled = true;
+            spinBtnText.textContent = 'MEMUTAR...';
 
             const startRotation = currentRotation;
-            // Putar minimal 6 hingga 10 putaran penuh + sudut acak
             const extraSpins = (6 + Math.random() * 4) * Math.PI * 2;
             const randomOffset = Math.random() * Math.PI * 2;
             const targetRotation = startRotation + extraSpins + randomOffset;
-
-            // Durasi putaran antara 4.8 hingga 6.2 detik
-            const duration = 4800 + Math.random() * 1400;
+            const durationMs = spinDurationSec * 1000;
             const startTime = performance.now();
-            lastTickIndex = getSegmentIndexAtPointer(currentRotation);
 
-            // Quartic ease-out untuk perlambatan yang sangat halus & realistis
-            function easeOutQuart(t) {
-                return 1 - Math.pow(1 - t, 4);
-            }
+            lastTickSegmentIndex = getWinnerIndexAtPointer(startRotation);
 
-            function animate(now) {
+            function step(now) {
                 const elapsed = now - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const easedProgress = easeOutQuart(progress);
+                const progress = Math.min(elapsed / durationMs, 1);
+                const eased = easeOutQuart(progress);
 
-                currentRotation = startRotation + (targetRotation - startRotation) * easedProgress;
-                drawWheel();
+                currentRotation = startRotation + (targetRotation - startRotation) * eased;
 
-                // Deteksi apakah jarum melewati segmen baru untuk efek klik & animasi jarum
-                const currentIndex = getSegmentIndexAtPointer(currentRotation);
-                if (currentIndex !== lastTickIndex && currentIndex !== -1) {
-                    lastTickIndex = currentIndex;
-                    soundEngine.playTick();
-                    triggerPointerBounce();
+                const currentSegment = getWinnerIndexAtPointer(currentRotation);
+                if (currentSegment !== lastTickSegmentIndex && currentSegment !== -1) {
+                    lastTickSegmentIndex = currentSegment;
+                    playTickSound();
                 }
+
+                const rect = wheelWrapper.getBoundingClientRect();
+                const size = Math.max(240, Math.floor(rect.width - 16));
+                drawWheel(size);
 
                 if (progress < 1) {
-                    requestAnimationFrame(animate);
+                    spinAnimFrame = requestAnimationFrame(step);
                 } else {
-                    // Putaran selesai
                     currentRotation = targetRotation % (Math.PI * 2);
-                    drawWheel();
-                    isSpinning = false;
-                    setControlsDisabled(false);
-
-                    const winnerIndex = getSegmentIndexAtPointer(currentRotation);
-                    const winnerName = participants[winnerIndex];
-                    handleWinnerSelected(winnerName);
+                    drawWheel(size);
+                    finishSpin();
                 }
             }
 
-            requestAnimationFrame(animate);
+            spinAnimFrame = requestAnimationFrame(step);
         }
 
-        function triggerPointerBounce() {
-            wheelPointer.classList.remove('pointer-tick');
-            void wheelPointer.offsetWidth; // trigger reflow
-            wheelPointer.classList.add('pointer-tick');
-        }
+        function finishSpin() {
+            isSpinning = false;
+            spinBtn.disabled = false;
+            centerSpinBtn.disabled = false;
+            spinBtnText.textContent = 'PUTAR RODA';
 
-        function setControlsDisabled(disabled) {
-            spinBtn.disabled = disabled || participants.length === 0;
-            quickShuffleBtn.disabled = disabled;
-            quickResetBtn.disabled = disabled;
-            clearAllBtn.disabled = disabled;
-            saveBulkBtn.disabled = disabled;
-        }
+            const winnerIndex = getWinnerIndexAtPointer(currentRotation);
+            const winnerName = participants[winnerIndex] || participants[0];
 
-        // =========================================================================
-        // 7. WINNER HANDLING, CONFETTI & MODAL
-        // =========================================================================
-        function getPrizeVisualHTML(prize) {
-            if (!prize) return PRIZE_SVG_LIBRARY.giftbox;
-            if (prize.customImage) {
-                return `<img src="${prize.customImage}" alt="${escapeHtml(prize.name)}" class="w-full h-full object-contain rounded-lg">`;
-            }
-            return PRIZE_SVG_LIBRARY[prize.iconKey] || PRIZE_SVG_LIBRARY.giftbox;
-        }
-
-        function resolveWonPrize() {
-            if (prizes.length === 0) {
-                return {
-                    id: 'fallback',
-                    name: 'Hadiah Kejutan Door Prize',
-                    tag: 'Selamat!',
-                    iconKey: 'giftbox',
-                    customImage: null
-                };
-            }
-            if (isRandomPrizeMode) {
+            let prizeObj = prizes.find((p) => p.id === selectedPrizeId) || prizes[0];
+            if (randomPrizeMode && prizes.length > 0) {
                 const randIdx = Math.floor(Math.random() * prizes.length);
-                return prizes[randIdx];
-            }
-            return prizes.find(p => p.id === selectedPrizeId) || prizes[0];
-        }
-
-        function handleWinnerSelected(winnerName) {
-            currentWinner = winnerName;
-            const wonPrize = resolveWonPrize();
-
-            // Jika mode acak, sorot hadiah yang terpilih agar sinkron
-            if (isRandomPrizeMode && wonPrize.id !== 'fallback') {
-                selectedPrizeId = wonPrize.id;
-                renderPrizesUI();
+                prizeObj = prizes[randIdx];
+                selectedPrizeId = prizeObj.id;
+                renderPrizeList();
+                renderActivePrizeBanner();
             }
 
-            // Simpan ke riwayat pemenang beserta hadiahnya
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            winnersHistory.unshift({
+            pendingWinner = {
                 name: winnerName,
-                prizeName: wonPrize.name,
-                prizeTag: wonPrize.tag,
-                prizeVisual: getPrizeVisualHTML(wonPrize),
-                time: timeStr,
-                order: winnersHistory.length + 1
-            });
+                index: winnerIndex,
+                prize: { ...prizeObj },
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+            };
 
-            renderWinnersHistory();
-            statusBanner.innerHTML = `Selamat <strong class="text-amber-400">${escapeHtml(winnerName)}</strong> meraih <strong class="text-pink-300">${escapeHtml(wonPrize.name)}</strong>!`;
-
-            // Mainkan Fanfare & Confetti
-            soundEngine.playFanfare();
+            playWinFanfare();
             launchConfetti();
 
-            // Tampilkan Modal Pemenang beserta Hadiah
-            modalWinnerName.textContent = winnerName;
-            modalWinnerOrder.textContent = `Pemenang Door Prize ke-${winnersHistory.length}`;
-            modalPrizeVisual.innerHTML = getPrizeVisualHTML(wonPrize);
-            modalPrizeName.textContent = wonPrize.name;
-            modalPrizeTag.textContent = wonPrize.tag || 'Hadiah Door Prize';
+            if (autoRemoveWinner) {
+                removeParticipantByIndex(winnerIndex, false);
+                recordWinnerHistory(pendingWinner);
+                openWinnerModal(pendingWinner, true);
+            } else {
+                recordWinnerHistory(pendingWinner);
+                openWinnerModal(pendingWinner, false);
+            }
+        }
+
+        // =========================================================================
+        // 7. PRIZE LIST (WITH CUSTOM IMAGE URL & FALLBACK)
+        // =========================================================================
+        function createPrizeVisualElement(prize, sizeClass = 'w-12 h-12', iconClass = 'w-6 h-6') {
+            const wrapper = document.createElement('div');
+            wrapper.className = `${sizeClass} rounded-xl bg-slate-900/90 border border-white/10 flex items-center justify-center overflow-hidden shrink-0`;
+
+            const renderFallback = () => {
+                wrapper.innerHTML = '';
+                const iconEl = document.createElement('i');
+                iconEl.setAttribute('data-lucide', prize.fallbackIcon || 'gift');
+                iconEl.className = `${iconClass} text-amber-300`;
+                wrapper.appendChild(iconEl);
+                lucide.createIcons();
+            };
+
+            if (prize.imageUrl && prize.imageUrl.trim() !== '') {
+                const img = document.createElement('img');
+                img.src = prize.imageUrl.trim();
+                img.alt = prize.name;
+                img.className = 'w-full h-full object-cover';
+                img.onerror = renderFallback;
+                wrapper.appendChild(img);
+            } else {
+                renderFallback();
+            }
+
+            return wrapper;
+        }
+
+        function renderActivePrizeBanner() {
+            const prize = prizes.find((p) => p.id === selectedPrizeId) || prizes[0];
+            if (!prize) return;
+
+            activePrizeTitle.textContent = prize.name;
+            activePrizeModeBadge.textContent = randomPrizeMode ? 'Acak Otomatis' : 'Dipilih';
+            activePrizeDesc.textContent = prize.imageUrl
+                ? 'Gambar kustom aktif'
+                : 'Gunakan ikon bawaan atau masukkan URL gambar kustom';
+
+            activePrizeVisual.innerHTML = '';
+            activePrizeVisual.appendChild(createPrizeVisualElement(prize, 'w-full h-full', 'w-6 h-6'));
+        }
+
+        function renderPrizeList() {
+            prizeListContainer.innerHTML = '';
+            if (!prizes.length) {
+                prizeListContainer.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-white/5 border border-dashed border-white/15 text-center text-xs text-slate-400">
+                        Belum ada hadiah. Tambahkan hadiah baru di atas.
+                    </div>`;
+                return;
+            }
+
+            prizes.forEach((prize) => {
+                const isSelected = prize.id === selectedPrizeId;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border transition ${
+                    isSelected
+                        ? 'bg-amber-400/12 border-amber-400/45 shadow-md shadow-amber-500/10'
+                        : 'bg-slate-900/65 border-white/10 hover:border-white/20'
+                }`;
+
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center gap-3';
+
+                const visual = createPrizeVisualElement(prize, 'w-12 h-12', 'w-5 h-5');
+                topRow.appendChild(visual);
+
+                const infoCol = document.createElement('div');
+                infoCol.className = 'min-w-0 flex-1';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center justify-between gap-2';
+
+                const nameEl = document.createElement('p');
+                nameEl.className = 'text-xs sm:text-sm font-bold text-white truncate';
+                nameEl.textContent = prize.name;
+                titleRow.appendChild(nameEl);
+
+                const actionsRow = document.createElement('div');
+                actionsRow.className = 'flex items-center gap-1.5 shrink-0';
+
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    isSelected
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-white/10 hover:bg-white/15 text-slate-200'
+                }`;
+                selectBtn.textContent = isSelected ? 'Aktif' : 'Pilih';
+                selectBtn.addEventListener('click', () => {
+                    selectedPrizeId = prize.id;
+                    randomPrizeMode = false;
+                    updateRandomPrizeModeUI();
+                    renderPrizeList();
+                    renderActivePrizeBanner();
+                    showToast(`Hadiah aktif: ${prize.name}`, 'success');
+                });
+                actionsRow.appendChild(selectBtn);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Hapus hadiah';
+                delBtn.className = 'p-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition cursor-pointer';
+                delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+                delBtn.addEventListener('click', () => {
+                    prizes = prizes.filter((item) => item.id !== prize.id);
+                    if (selectedPrizeId === prize.id) {
+                        selectedPrizeId = prizes[0]?.id || '';
+                    }
+                    renderPrizeList();
+                    renderActivePrizeBanner();
+                    showToast(`Hadiah "${prize.name}" dihapus`, 'warn');
+                });
+                actionsRow.appendChild(delBtn);
+
+                titleRow.appendChild(actionsRow);
+                infoCol.appendChild(titleRow);
+
+                // Custom Image Link Input per Prize
+                const urlInputWrap = document.createElement('div');
+                urlInputWrap.className = 'mt-2 flex items-center gap-1.5';
+
+                const urlInput = document.createElement('input');
+                urlInput.type = 'url';
+                urlInput.value = prize.imageUrl || '';
+                urlInput.placeholder = 'Custom link gambar (https://...)';
+                urlInput.className = 'w-full px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-white/10 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400/60';
+                urlInput.addEventListener('change', (e) => {
+                    prize.imageUrl = e.target.value.trim();
+                    renderPrizeList();
+                    renderActivePrizeBanner();
+                    showToast(`Gambar "${prize.name}" diperbarui`, 'info');
+                });
+
+                urlInputWrap.appendChild(urlInput);
+                infoCol.appendChild(urlInputWrap);
+
+                topRow.appendChild(infoCol);
+                card.appendChild(topRow);
+                prizeListContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateRandomPrizeModeUI() {
+            randomPrizeModeLabel.textContent = randomPrizeMode ? 'Mode: Acak' : 'Mode: Manual';
+            if (randomPrizeMode) {
+                randomPrizeModeBtn.classList.add('bg-fuchsia-500/20', 'border-fuchsia-400/40', 'text-fuchsia-200');
+            } else {
+                randomPrizeModeBtn.classList.remove('bg-fuchsia-500/20', 'border-fuchsia-400/40', 'text-fuchsia-200');
+            }
+        }
+
+        randomPrizeModeBtn.addEventListener('click', () => {
+            randomPrizeMode = !randomPrizeMode;
+            updateRandomPrizeModeUI();
+            renderActivePrizeBanner();
+            showToast(
+                randomPrizeMode
+                    ? 'Mode hadiah acak otomatis aktif saat memutar roda'
+                    : 'Mode hadiah manual aktif',
+                'info'
+            );
+        });
+
+        addPrizeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = newPrizeNameInput.value.trim();
+            const imageUrl = newPrizeImageInput.value.trim();
+            if (!name) {
+                showToast('Masukkan nama hadiah terlebih dahulu', 'warn');
+                return;
+            }
+            const created = {
+                id: `prize-${Date.now()}`,
+                name,
+                imageUrl,
+                fallbackIcon: 'gift',
+                accent: 'from-amber-400/25 to-orange-500/20',
+            };
+            prizes.push(created);
+            if (!selectedPrizeId) selectedPrizeId = created.id;
+            newPrizeNameInput.value = '';
+            newPrizeImageInput.value = '';
+            renderPrizeList();
+            renderActivePrizeBanner();
+            showToast(`Hadiah "${name}" ditambahkan`, 'success');
+        });
+
+        // =========================================================================
+        // 8. PARTICIPANT MANAGEMENT
+        // =========================================================================
+        function updateParticipantCounters() {
+            const count = participants.length;
+            activeCountBadge.textContent = `${count} Peserta`;
+            wheelReadyCount.textContent = String(count);
+            participantCounterPill.textContent = `${count} Nama`;
+        }
+
+        function renderParticipantsList() {
+            updateParticipantCounters();
+            participantsListContainer.innerHTML = '';
+
+            if (!participants.length) {
+                participantsListContainer.innerHTML = `
+                    <div class="p-3 rounded-xl bg-white/5 text-center text-xs text-slate-400">
+                        Daftar peserta kosong. Tambahkan nama atau klik Reset 14 Nama.
+                    </div>`;
+                return;
+            }
+
+            participants.forEach((name, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-white/5 hover:border-white/15 transition';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2 min-w-0';
+
+                const badge = document.createElement('span');
+                badge.className = 'w-5 h-5 rounded-full bg-white/10 text-[10px] font-bold text-slate-300 flex items-center justify-center shrink-0';
+                badge.textContent = String(idx + 1);
+
+                const label = document.createElement('span');
+                label.className = 'text-xs sm:text-sm font-medium text-slate-100 truncate';
+                label.textContent = name;
+
+                left.appendChild(badge);
+                left.appendChild(label);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.title = `Hapus ${name}`;
+                removeBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition cursor-pointer shrink-0';
+                removeBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+                removeBtn.addEventListener('click', () => {
+                    removeParticipantByIndex(idx, true);
+                });
+
+                row.appendChild(left);
+                row.appendChild(removeBtn);
+                participantsListContainer.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        function removeParticipantByIndex(index, showFeedback = true) {
+            if (index < 0 || index >= participants.length) return;
+            const [removed] = participants.splice(index, 1);
+            renderParticipantsList();
+            resizeWheelCanvas();
+            if (showFeedback) {
+                showToast(`"${removed}" dihapus dari roda`, 'info');
+            }
+        }
+
+        function shuffleParticipants() {
+            if (participants.length < 2) {
+                showToast('Butuh minimal 2 peserta untuk mengacak', 'warn');
+                return;
+            }
+            for (let i = participants.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [participants[i], participants[j]] = [participants[j], participants[i]];
+            }
+            renderParticipantsList();
+            resizeWheelCanvas();
+            showToast('Urutan peserta berhasil diacak', 'success');
+        }
+
+        function resetParticipantsToInitial() {
+            participants = [...INITIAL_PARTICIPANTS];
+            currentRotation = 0;
+            renderParticipantsList();
+            resizeWheelCanvas();
+            showToast('Daftar dikembalikan ke 14 peserta awal', 'success');
+        }
+
+        addParticipantForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = newParticipantInput.value.trim();
+            if (!val) return;
+            participants.push(val);
+            newParticipantInput.value = '';
+            renderParticipantsList();
+            resizeWheelCanvas();
+            showToast(`"${val}" ditambahkan ke roda`, 'success');
+        });
+
+        shuffleParticipantsBtn.addEventListener('click', shuffleParticipants);
+        quickShuffleBtn.addEventListener('click', shuffleParticipants);
+
+        resetParticipantsBtn.addEventListener('click', resetParticipantsToInitial);
+        quickResetBtn.addEventListener('click', resetParticipantsToInitial);
+
+        toggleBulkEditBtn.addEventListener('click', () => {
+            bulkParticipantsTextarea.value = participants.join('\n');
+            bulkEditPanel.classList.toggle('hidden');
+        });
+
+        cancelBulkEditBtn.addEventListener('click', () => {
+            bulkEditPanel.classList.add('hidden');
+        });
+
+        saveBulkEditBtn.addEventListener('click', () => {
+            const lines = bulkParticipantsTextarea.value
+                .split('\n')
+                .map((s) => s.trim())
+                .filter(Boolean);
+            participants = lines;
+            bulkEditPanel.classList.add('hidden');
+            renderParticipantsList();
+            resizeWheelCanvas();
+            showToast(`Daftar diperbarui (${lines.length} peserta)`, 'success');
+        });
+
+        // =========================================================================
+        // 9. SETTINGS & WINNER HISTORY
+        // =========================================================================
+        autoRemoveWinnerToggle.addEventListener('change', (e) => {
+            autoRemoveWinner = e.target.checked;
+            showToast(
+                autoRemoveWinner
+                    ? 'Pemenang akan otomatis dihapus dari roda'
+                    : 'Pemenang tetap berada di roda secara default',
+                'info'
+            );
+        });
+
+        spinDurationSlider.addEventListener('input', (e) => {
+            spinDurationSec = parseFloat(e.target.value);
+            spinDurationLabel.textContent = `${spinDurationSec.toFixed(1)} detik`;
+        });
+
+        function recordWinnerHistory(entry) {
+            winnerHistory.unshift({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: entry.name,
+                prizeName: entry.prize.name,
+                prizeImage: entry.prize.imageUrl,
+                fallbackIcon: entry.prize.fallbackIcon || 'gift',
+                time: entry.timestamp,
+            });
+            renderWinnerHistory();
+        }
+
+        function renderWinnerHistory() {
+            winnerHistoryContainer.innerHTML = '';
+            if (!winnerHistory.length) {
+                winnerHistoryContainer.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-white/5 text-center text-xs text-slate-400">
+                        Belum ada pemenang tercatat. Putar roda untuk memulai!
+                    </div>`;
+                return;
+            }
+
+            winnerHistory.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-2.5 rounded-2xl bg-slate-900/75 border border-white/10 flex items-center gap-3';
+
+                const badge = document.createElement('span');
+                badge.className = 'w-6 h-6 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold flex items-center justify-center shrink-0';
+                badge.textContent = String(winnerHistory.length - idx);
+
+                const visual = createPrizeVisualElement(
+                    { name: item.prizeName, imageUrl: item.prizeImage, fallbackIcon: item.fallbackIcon },
+                    'w-10 h-10',
+                    'w-4 h-4'
+                );
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+                info.innerHTML = `
+                    <p class="text-xs sm:text-sm font-bold text-white truncate">${item.name}</p>
+                    <p class="text-[11px] text-amber-300 truncate">${item.prizeName} • <span class="text-slate-400">${item.time}</span></p>
+                `;
+
+                row.appendChild(badge);
+                row.appendChild(visual);
+                row.appendChild(info);
+                winnerHistoryContainer.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        clearHistoryBtn.addEventListener('click', () => {
+            winnerHistory = [];
+            renderWinnerHistory();
+            showToast('Riwayat pemenang dibersihkan', 'info');
+        });
+
+        // =========================================================================
+        // 10. WINNER MODAL & CONFETTI
+        // =========================================================================
+        function openWinnerModal(entry, alreadyRemoved) {
+            modalWinnerName.textContent = entry.name;
+            modalPrizeTitle.textContent = entry.prize.name;
+            modalPrizeSubtitle.textContent = alreadyRemoved
+                ? 'Nama otomatis dihapus dari roda'
+                : 'Pilih tindakan lanjutan di bawah';
+
+            modalPrizeImageWrap.innerHTML = '';
+            modalPrizeImageWrap.appendChild(
+                createPrizeVisualElement(entry.prize, 'w-full h-full', 'w-7 h-7')
+            );
+
+            if (alreadyRemoved) {
+                removeWinnerAndContinueBtn.classList.add('hidden');
+                keepAndCloseModalBtn.textContent = 'Lanjut Undian';
+            } else {
+                removeWinnerAndContinueBtn.classList.remove('hidden');
+                keepAndCloseModalBtn.textContent = 'Simpan di Roda';
+            }
 
             winnerModal.classList.remove('hidden');
             winnerModal.classList.add('flex');
+            lucide.createIcons();
         }
 
         function closeWinnerModal() {
             winnerModal.classList.add('hidden');
             winnerModal.classList.remove('flex');
+            pendingWinner = null;
         }
+
+        keepAndCloseModalBtn.addEventListener('click', () => {
+            closeWinnerModal();
+        });
+
+        removeWinnerAndContinueBtn.addEventListener('click', () => {
+            if (pendingWinner) {
+                const idx = participants.indexOf(pendingWinner.name);
+                if (idx !== -1) {
+                    removeParticipantByIndex(idx, true);
+                }
+            }
+            closeWinnerModal();
+        });
 
         function launchConfetti() {
-            if (typeof confetti !== 'function') return;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            const colors = ['#FDE047', '#F97316', '#EC4899', '#38BDF8', '#34D399', '#A855F7'];
+            confettiParticles = Array.from({ length: 110 }, () => ({
+                x: Math.random() * confettiCanvas.width,
+                y: -20 - Math.random() * confettiCanvas.height * 0.4,
+                w: 6 + Math.random() * 7,
+                h: 4 + Math.random() * 6,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 2.5 + Math.random() * 4.5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+            }));
 
-            confetti({
-                particleCount: 90,
-                spread: 75,
-                origin: { y: 0.6 },
-                colors: ['#FDE047', '#F59E0B', '#EC4899', '#6366F1', '#10B981']
-            });
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
 
-            setTimeout(() => {
-                confetti({
-                    particleCount: 55,
-                    angle: 60,
-                    spread: 60,
-                    origin: { x: 0, y: 0.65 }
+            const startTime = performance.now();
+            function renderConfetti(now) {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    confettiCtx.save();
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rot);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
                 });
-                confetti({
-                    particleCount: 55,
-                    angle: 120,
-                    spread: 60,
-                    origin: { x: 1, y: 0.65 }
-                });
-            }, 220);
-        }
 
-        // =========================================================================
-        // 8. PARTICIPANT & HISTORY UI RENDERING
-        // =========================================================================
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function updateUI() {
-            const count = participants.length;
-            headerCount.textContent = count;
-            badgeCount.textContent = `${count} Nama`;
-            spinBtn.disabled = isSpinning || count === 0;
-
-            renderParticipantList();
-            bulkTextarea.value = participants.join('\n');
-            drawWheel();
-        }
-
-        function renderParticipantList() {
-            listViewContainer.innerHTML = '';
-
-            if (participants.length === 0) {
-                listViewContainer.innerHTML = `
-                    <div class="text-center py-6 px-3 rounded-2xl border border-dashed border-white/10 bg-slate-900/30">
-                        <p class="text-sm text-slate-400">Daftar peserta kosong.</p>
-                        <button type="button" onclick="resetParticipants()" class="mt-2 text-xs text-amber-400 hover:underline font-semibold">
-                            Muat ulang 14 peserta awal
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            participants.forEach((name, index) => {
-                const color = WHEEL_COLORS[index % WHEEL_COLORS.length];
-                const item = document.createElement('div');
-                item.className = 'group flex items-center justify-between gap-2 bg-slate-900/70 hover:bg-slate-800/90 border border-white/5 rounded-xl px-3 py-2 transition';
-
-                item.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <span class="w-3 h-3 rounded-full shrink-0 shadow-sm" style="background-color: ${color}"></span>
-                        <span class="text-xs text-slate-500 font-mono w-4 shrink-0">${index + 1}.</span>
-                        <span class="text-sm font-medium text-slate-100 truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
-                        <button type="button" data-action="edit" data-index="${index}" title="Edit Nama"
-                            class="p-1.5 rounded-lg hover:bg-indigo-500/20 text-slate-400 hover:text-indigo-300 transition">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" data-action="delete" data-index="${index}" title="Hapus Nama"
-                            class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-
-                listViewContainer.appendChild(item);
-            });
-
-            lucide.createIcons();
-        }
-
-        function renderWinnersHistory() {
-            // Hapus item selain empty state
-            Array.from(winnersListContainer.children).forEach(child => {
-                if (child.id !== 'emptyWinnersState') {
-                    child.remove();
-                }
-            });
-
-            if (winnersHistory.length === 0) {
-                emptyWinnersState.classList.remove('hidden');
-                clearWinnersBtn.classList.add('hidden');
-                return;
-            }
-
-            emptyWinnersState.classList.add('hidden');
-            clearWinnersBtn.classList.remove('hidden');
-
-            winnersHistory.forEach((winner, idx) => {
-                const isLatest = idx === 0;
-                const card = document.createElement('div');
-                card.className = `flex items-center justify-between gap-2.5 p-3 rounded-xl border ${
-                    isLatest
-                        ? 'bg-gradient-to-r from-amber-500/20 to-orange-500/10 border-amber-400/40'
-                        : 'bg-slate-900/60 border-white/5'
-                }`;
-
-                card.innerHTML = `
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-7 h-7 rounded-lg ${isLatest ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-amber-400'} font-display font-bold text-xs flex items-center justify-center shrink-0">
-                            #${winner.order}
-                        </div>
-                        <div class="w-11 h-8 rounded-lg bg-slate-950/80 border border-white/10 p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                            ${winner.prizeVisual || PRIZE_SVG_LIBRARY.giftbox}
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-sm font-bold text-white truncate">${escapeHtml(winner.name)}</p>
-                            <p class="text-[11px] font-semibold text-amber-300 truncate">🎁 ${escapeHtml(winner.prizeName || 'Door Prize')}</p>
-                            <p class="text-[10px] text-slate-400">Pukul ${winner.time}</p>
-                        </div>
-                    </div>
-                    ${isLatest ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 shrink-0">Terbaru</span>' : ''}
-                `;
-
-                winnersListContainer.appendChild(card);
-            });
-        }
-
-        // =========================================================================
-        // 8B. PRIZES MANAGEMENT & RENDERING
-        // =========================================================================
-        function renderPrizesUI() {
-            // Pastikan selectedPrizeId masih valid
-            if (prizes.length > 0 && !prizes.some(p => p.id === selectedPrizeId)) {
-                selectedPrizeId = prizes[0].id;
-            }
-
-            const activePrize = prizes.find(p => p.id === selectedPrizeId) || prizes[0];
-
-            // Update Banner di atas roda
-            if (isRandomPrizeMode) {
-                activePrizeModeBadge.classList.remove('hidden');
-                if (prizes.length > 0) {
-                    activePrizeVisual.innerHTML = `<div class="w-full h-full flex items-center justify-center text-amber-400"><i data-lucide="dices" class="w-7 h-7 animate-bounce"></i></div>`;
-                    activePrizeTitle.textContent = 'Undi Hadiah Acak Otomatis!';
-                    activePrizeDesc.textContent = `Diundi acak dari ${prizes.length} pilihan hadiah`;
+                if (now - startTime < 3200) {
+                    confettiAnimId = requestAnimationFrame(renderConfetti);
                 } else {
-                    activePrizeVisual.innerHTML = PRIZE_SVG_LIBRARY.giftbox;
-                    activePrizeTitle.textContent = 'Belum Ada Hadiah';
-                    activePrizeDesc.textContent = 'Tambahkan hadiah di panel kanan';
-                }
-            } else {
-                activePrizeModeBadge.classList.add('hidden');
-                if (activePrize) {
-                    activePrizeVisual.innerHTML = getPrizeVisualHTML(activePrize);
-                    activePrizeTitle.textContent = activePrize.name;
-                    activePrizeDesc.textContent = activePrize.tag || 'Hadiah Door Prize';
-                } else {
-                    activePrizeVisual.innerHTML = PRIZE_SVG_LIBRARY.giftbox;
-                    activePrizeTitle.textContent = 'Belum Ada Hadiah';
-                    activePrizeDesc.textContent = 'Klik Kelola untuk menambah hadiah';
+                    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
                 }
             }
 
-            // Render Grid Kartu Hadiah
-            prizesGridContainer.innerHTML = '';
-            if (prizes.length === 0) {
-                prizesGridContainer.innerHTML = `
-                    <div class="col-span-2 text-center py-5 px-3 rounded-2xl border border-dashed border-white/10 bg-slate-900/30">
-                        <p class="text-xs text-slate-400">Daftar hadiah kosong.</p>
-                    </div>
-                `;
-                lucide.createIcons();
-                return;
-            }
-
-            const isManageOpen = !managePrizesDrawer.classList.contains('hidden');
-
-            prizes.forEach(prize => {
-                const isSelected = !isRandomPrizeMode && prize.id === selectedPrizeId;
-                const card = document.createElement('div');
-                card.className = `relative group rounded-2xl p-2.5 border transition cursor-pointer flex flex-col justify-between ${
-                    isSelected
-                        ? 'bg-gradient-to-b from-amber-500/25 to-orange-500/10 border-amber-400 shadow-lg shadow-amber-500/15'
-                        : 'bg-slate-900/70 hover:bg-slate-800/90 border-white/10'
-                }`;
-
-                card.innerHTML = `
-                    <div>
-                        <div class="w-full h-16 rounded-xl bg-slate-950/75 border border-white/5 p-1.5 mb-2 flex items-center justify-center overflow-hidden">
-                            ${getPrizeVisualHTML(prize)}
-                        </div>
-                        <p class="text-xs font-bold text-white leading-snug line-clamp-1" title="${escapeHtml(prize.name)}">${escapeHtml(prize.name)}</p>
-                        <p class="text-[10px] text-slate-400 line-clamp-1 mt-0.5">${escapeHtml(prize.tag || 'Door Prize')}</p>
-                    </div>
-
-                    ${isSelected ? `
-                        <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow">
-                            <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
-                        </span>
-                    ` : ''}
-
-                    ${isManageOpen ? `
-                        <div class="mt-2 pt-2 border-t border-white/10 flex items-center justify-end gap-1">
-                            <button type="button" data-prize-action="edit" data-id="${prize.id}" title="Edit Hadiah"
-                                class="p-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 transition">
-                                <i data-lucide="pencil" class="w-3 h-3"></i>
-                            </button>
-                            <button type="button" data-prize-action="delete" data-id="${prize.id}" title="Hapus Hadiah"
-                                class="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 transition">
-                                <i data-lucide="trash-2" class="w-3 h-3"></i>
-                            </button>
-                        </div>
-                    ` : ''}
-                `;
-
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('button[data-prize-action]')) return;
-                    if (isSpinning) return;
-                    selectedPrizeId = prize.id;
-                    if (isRandomPrizeMode) {
-                        isRandomPrizeMode = false;
-                        randomPrizeToggle.checked = false;
-                    }
-                    renderPrizesUI();
-                    showToast(`Hadiah aktif: ${prize.name}`, 'info');
-                });
-
-                prizesGridContainer.appendChild(card);
-            });
-
-            lucide.createIcons();
+            confettiAnimId = requestAnimationFrame(renderConfetti);
         }
 
         // =========================================================================
-        // 9. EVENT LISTENERS & INTERACTIONS
+        // 11. EVENT LISTENERS & INITIALIZATION
         // =========================================================================
-        // Spin Button
-        spinBtn.addEventListener('click', spinWheel);
+        spinBtn.addEventListener('click', startSpin);
+        centerSpinBtn.addEventListener('click', startSpin);
 
-        // Sound Toggle
-        soundToggleBtn.addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            if (soundEnabled) {
-                soundEngine.init();
-                soundEngine.playTick();
-                soundIcon.setAttribute('data-lucide', 'volume-2');
-                soundIcon.classList.replace('text-slate-500', 'text-amber-400');
-                soundLabel.textContent = 'Suara: Aktif';
-                showToast('Efek suara diaktifkan', 'info');
-            } else {
-                soundIcon.setAttribute('data-lucide', 'volume-x');
-                soundIcon.classList.replace('text-amber-400', 'text-slate-500');
-                soundLabel.textContent = 'Suara: Bisu';
-                showToast('Efek suara dimatikan', 'info');
-            }
-            lucide.createIcons();
-        });
-
-        // Add Single Participant
-        addParticipantForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (isSpinning) return;
-            const rawName = newParticipantInput.value.trim();
-            if (!rawName) return;
-
-            participants.push(rawName);
-            newParticipantInput.value = '';
-            updateUI();
-            showToast(`"${rawName}" ditambahkan ke roda`, 'success');
-        });
-
-        // Inline Edit & Delete on List View
-        listViewContainer.addEventListener('click', (e) => {
-            if (isSpinning) return;
-            const btn = e.target.closest('button[data-action]');
-            if (!btn) return;
-
-            const action = btn.dataset.action;
-            const index = parseInt(btn.dataset.index, 10);
-
-            if (action === 'delete') {
-                const removed = participants.splice(index, 1)[0];
-                updateUI();
-                showToast(`"${removed}" dihapus dari daftar`, 'info');
-            } else if (action === 'edit') {
-                const row = btn.closest('.group');
-                const currentName = participants[index];
-                row.innerHTML = `
-                    <form class="flex items-center gap-1.5 w-full edit-inline-form">
-                        <input type="text" value="${escapeHtml(currentName)}" maxlength="35"
-                            class="flex-1 bg-slate-950 border border-amber-400 rounded-lg px-2.5 py-1 text-sm text-white focus:outline-none">
-                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Simpan</button>
-                        <button type="button" class="cancel-edit px-2 py-1 rounded-lg bg-slate-700 text-slate-300 text-xs">Batal</button>
-                    </form>
-                `;
-                const input = row.querySelector('input');
-                input.focus();
-                input.select();
-
-                row.querySelector('.cancel-edit').addEventListener('click', () => renderParticipantList());
-                row.querySelector('.edit-inline-form').addEventListener('submit', (ev) => {
-                    ev.preventDefault();
-                    const updated = input.value.trim();
-                    if (updated) {
-                        participants[index] = updated;
-                        updateUI();
-                        showToast('Nama peserta diperbarui', 'success');
-                    } else {
-                        renderParticipantList();
-                    }
-                });
-            }
-        });
-
-        // Switch Tabs (List View vs Bulk Text View)
-        tabListView.addEventListener('click', () => {
-            tabListView.className = 'px-3 py-1.5 rounded-lg font-semibold bg-slate-700 text-white transition';
-            tabBulkView.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition';
-            listViewContainer.classList.remove('hidden');
-            bulkViewContainer.classList.add('hidden');
-        });
-
-        tabBulkView.addEventListener('click', () => {
-            tabBulkView.className = 'px-3 py-1.5 rounded-lg font-semibold bg-slate-700 text-white transition';
-            tabListView.className = 'px-3 py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition';
-            bulkTextarea.value = participants.join('\n');
-            bulkViewContainer.classList.remove('hidden');
-            listViewContainer.classList.add('hidden');
-        });
-
-        // Save Bulk Text Changes
-        saveBulkBtn.addEventListener('click', () => {
-            if (isSpinning) return;
-            const lines = bulkTextarea.value
-                .split('\n')
-                .map(line => line.trim())
-                .filter(line => line.length > 0);
-
-            participants = lines;
-            updateUI();
-            tabListView.click();
-            showToast(`Daftar diperbarui (${participants.length} peserta)`, 'success');
-        });
-
-        // Shuffle Participants (Fisher-Yates)
-        quickShuffleBtn.addEventListener('click', () => {
-            if (isSpinning || participants.length < 2) return;
-            for (let i = participants.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [participants[i], participants[j]] = [participants[j], participants[i]];
-            }
-            updateUI();
-            showToast('Urutan peserta di roda berhasil diacak!', 'info');
-        });
-
-        // Reset to Initial 14 Participants
-        function resetParticipants() {
-            if (isSpinning) return;
-            participants = [...INITIAL_PARTICIPANTS];
-            currentRotation = 0;
-            updateUI();
-            statusBanner.innerHTML = `Daftar dikembalikan ke <strong class="text-amber-400">14 peserta awal</strong>.`;
-            showToast('Daftar peserta di-reset ke kondisi awal', 'info');
-        }
-        quickResetBtn.addEventListener('click', resetParticipants);
-
-        // Clear All Participants
-        clearAllBtn.addEventListener('click', () => {
-            if (isSpinning || participants.length === 0) return;
-            participants = [];
-            updateUI();
-            showToast('Semua nama peserta telah dikosongkan', 'warning');
-        });
-
-        // Clear Winners History
-        clearWinnersBtn.addEventListener('click', () => {
-            winnersHistory = [];
-            renderWinnersHistory();
-            showToast('Riwayat pemenang dibersihkan', 'info');
-        });
-
-        // Modal Actions: Remove Winner vs Keep Winner
-        removeWinnerBtn.addEventListener('click', () => {
-            if (currentWinner) {
-                const idx = participants.indexOf(currentWinner);
-                if (idx !== -1) {
-                    participants.splice(idx, 1);
-                    updateUI();
-                    showToast(`"${currentWinner}" dihapus dari roda agar tidak menang ganda`, 'info');
-                }
-            }
-            closeWinnerModal();
-        });
-
-        keepWinnerBtn.addEventListener('click', () => {
-            closeWinnerModal();
-            showToast(`"${currentWinner}" tetap disimpan di dalam roda`, 'info');
-        });
-
-        // Close modal when clicking backdrop
-        winnerModal.addEventListener('click', (e) => {
-            if (e.target === winnerModal) {
+        window.addEventListener('keydown', (e) => {
+            const tag = document.activeElement?.tagName?.toLowerCase();
+            const isTyping = tag === 'input' || tag === 'textarea';
+            if (e.code === 'Space' && !isTyping && winnerModal.classList.contains('hidden')) {
+                e.preventDefault();
+                startSpin();
+            } else if (e.code === 'Escape' && !winnerModal.classList.contains('hidden')) {
                 closeWinnerModal();
             }
         });
 
-        // Prize Management Event Listeners
-        scrollToPrizesBtn.addEventListener('click', () => {
-            prizePanelSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.addEventListener('resize', () => {
+            resizeWheelCanvas();
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
         });
 
-        randomPrizeToggle.addEventListener('change', (e) => {
-            isRandomPrizeMode = e.target.checked;
-            renderPrizesUI();
-            showToast(
-                isRandomPrizeMode
-                    ? 'Mode Undi Hadiah Acak diaktifkan!'
-                    : 'Mode Pilih Hadiah Manual diaktifkan',
-                'info'
-            );
-        });
-
-        toggleManagePrizesBtn.addEventListener('click', () => {
-            const isHidden = managePrizesDrawer.classList.toggle('hidden');
-            managePrizesLabel.textContent = isHidden ? 'Kelola' : 'Tutup';
-            resetPrizeForm();
-            renderPrizesUI();
-        });
-
-        function resetPrizeForm() {
-            editPrizeId.value = '';
-            prizeFormTitle.textContent = 'Tambah Hadiah Baru';
-            prizeNameInput.value = '';
-            prizeTagInput.value = '';
-            prizeIconSelect.value = 'giftbox';
-            prizeImageUpload.value = '';
-            cancelEditPrizeBtn.classList.add('hidden');
-        }
-
-        cancelEditPrizeBtn.addEventListener('click', resetPrizeForm);
-
-        prizesGridContainer.addEventListener('click', (e) => {
-            const btn = e.target.closest('button[data-prize-action]');
-            if (!btn) return;
-            const action = btn.dataset.prizeAction;
-            const id = btn.dataset.id;
-            const targetPrize = prizes.find(p => p.id === id);
-            if (!targetPrize) return;
-
-            if (action === 'delete') {
-                prizes = prizes.filter(p => p.id !== id);
-                if (editPrizeId.value === id) resetPrizeForm();
-                renderPrizesUI();
-                showToast(`Hadiah "${targetPrize.name}" dihapus`, 'info');
-            } else if (action === 'edit') {
-                editPrizeId.value = targetPrize.id;
-                prizeFormTitle.textContent = `Edit Hadiah: ${targetPrize.name}`;
-                prizeNameInput.value = targetPrize.name;
-                prizeTagInput.value = targetPrize.tag || '';
-                prizeIconSelect.value = targetPrize.iconKey || 'giftbox';
-                prizeImageUpload.value = '';
-                cancelEditPrizeBtn.classList.remove('hidden');
-                prizeNameInput.focus();
-            }
-        });
-
-        prizeForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = prizeNameInput.value.trim();
-            if (!name) return;
-            const tag = prizeTagInput.value.trim() || 'Hadiah Door Prize';
-            const iconKey = prizeIconSelect.value;
-            const file = prizeImageUpload.files[0];
-
-            const finalizeSave = (uploadedDataUrl) => {
-                const existingId = editPrizeId.value;
-                if (existingId) {
-                    const idx = prizes.findIndex(p => p.id === existingId);
-                    if (idx !== -1) {
-                        prizes[idx] = {
-                            ...prizes[idx],
-                            name,
-                            tag,
-                            iconKey,
-                            customImage: uploadedDataUrl !== undefined ? uploadedDataUrl : (file ? uploadedDataUrl : prizes[idx].customImage)
-                        };
-                    }
-                    showToast(`Hadiah "${name}" diperbarui`, 'success');
-                } else {
-                    const newPrize = {
-                        id: 'prize-' + Date.now(),
-                        name,
-                        tag,
-                        iconKey,
-                        customImage: uploadedDataUrl || null
-                    };
-                    prizes.push(newPrize);
-                    selectedPrizeId = newPrize.id;
-                    showToast(`Hadiah "${name}" ditambahkan`, 'success');
-                }
-                resetPrizeForm();
-                renderPrizesUI();
-            };
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (ev) => finalizeSave(ev.target.result);
-                reader.readAsDataURL(file);
-            } else {
-                // Jika user mengganti pilihan SVG tanpa upload file baru saat edit, hapus customImage lama
-                finalizeSave(editPrizeId.value ? null : undefined);
-            }
-        });
-
-        resetDefaultPrizesBtn.addEventListener('click', () => {
-            prizes = JSON.parse(JSON.stringify(INITIAL_PRIZES));
-            selectedPrizeId = prizes[0].id;
-            resetPrizeForm();
-            renderPrizesUI();
-            showToast('Daftar hadiah dikembalikan ke 4 hadiah awal', 'info');
-        });
-
-        // =========================================================================
-        // 10. INITIALIZATION ON LOAD
-        // =========================================================================
-        window.addEventListener('resize', resizeCanvas);
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            renderPrizesUI();
-            updateUI();
-            resizeCanvas();
-        });
+        // Initial Render with Clean Wheel View
+        updateRandomPrizeModeUI();
+        renderActivePrizeBanner();
+        renderPrizeList();
+        renderParticipantsList();
+        renderWinnerHistory();
+        applyCleanMenuState();
     </script>
 </body>
 </html>
