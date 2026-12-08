@@ -42,7 +42,13 @@
             color: #f8fafc;
             overflow-x: hidden;
             max-width: 100vw;
+            min-height: 100dvh;
             touch-action: manipulation;
+        }
+
+        body.wheel-fullscreen-lock {
+            overflow: hidden;
+            height: 100dvh;
         }
 
         .ambient-bg {
@@ -65,9 +71,17 @@
         }
 
         /* Prevent text overlap and horizontal overflow across viewports */
+        #wheelWrapper {
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+        }
+
         #wheelCanvas {
-            max-width: 100%;
-            max-height: 100%;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 1 / 1;
+            display: block;
+            border-radius: 9999px;
         }
 
         /* Custom sleek scrollbar */
@@ -106,10 +120,10 @@
     <div id="toastContainer" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- Main Container -->
-    <div id="appShell" class="min-h-dvh w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 flex flex-col justify-between">
-        <div class="w-full">
+    <div id="appShell" class="min-h-dvh w-full max-w-none mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex flex-col justify-between">
+        <div class="w-full flex-1 flex flex-col min-h-0">
             <!-- Minimal Top Header Bar (Clean by default) -->
-            <header id="topHeader" class="flex items-center justify-between gap-2 sm:gap-3 mb-2 pb-2 transition-all duration-300 w-full">
+            <header id="topHeader" class="flex items-center justify-between gap-2 sm:gap-3 mb-1 pb-2 transition-all duration-300 w-full shrink-0">
                 <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
                         <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-950"></i>
@@ -146,11 +160,11 @@
             </header>
 
             <!-- Main Content Area: Clean Spinning Wheel Only by Default -->
-            <main id="mainGrid" class="w-full grid grid-cols-1 items-center justify-items-center transition-all duration-300">
+            <main id="mainGrid" class="w-full flex-1 min-h-0 grid grid-cols-1 items-center justify-items-center transition-all duration-300">
                 <!-- Spinning Wheel Stage -->
-                <section id="wheelStage" class="w-full max-w-xl flex flex-col items-center justify-center py-2 sm:py-4 relative">
+                <section id="wheelStage" class="w-full h-full flex flex-col items-center justify-center py-1 sm:py-2 relative">
                     <!-- Soft ambient glow behind wheel -->
-                    <div class="w-52 h-52 sm:w-80 md:w-96 sm:h-80 md:h-96 rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-amber-500/15 to-cyan-500/20 blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    <div class="w-64 h-64 sm:w-96 md:w-[30rem] sm:h-96 md:h-[30rem] rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-amber-500/15 to-cyan-500/20 blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
 
                     <!-- Active Prize Banner (Hidden when menu is hidden for clean view) -->
                     <div id="activePrizeBanner" class="hidden w-full mb-4 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-fuchsia-500/15 border border-amber-400/25 items-center justify-between gap-3 relative z-10">
@@ -170,7 +184,7 @@
                     </div>
 
                     <!-- Wheel Container -->
-                    <div id="wheelWrapper" class="relative w-full max-w-[min(82vw,62dvh)] sm:max-w-[380px] md:max-w-[420px] lg:max-w-[440px] aspect-square flex items-center justify-center select-none z-10">
+                    <div id="wheelWrapper" class="relative mx-auto w-[min(80vw,56dvh)] sm:w-[min(64vw,58dvh)] md:w-[min(48vw,60dvh)] lg:w-[min(36vw,62dvh)] max-w-[440px] min-w-[210px] aspect-square rounded-full flex items-center justify-center select-none z-10 transition-[width,height] duration-200">
                         <!-- Top Pointer / Arrow -->
                         <div class="absolute -top-3.5 sm:-top-4 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
                             <svg class="w-9 h-11 sm:w-11 sm:h-[52px]" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -187,13 +201,13 @@
                         </div>
 
                         <!-- Outer Decorative Ring -->
-                        <div class="w-full h-full rounded-full p-1.5 sm:p-2.5 bg-gradient-to-br from-amber-300/40 via-white/15 to-fuchsia-400/35 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex items-center justify-center">
-                            <canvas id="wheelCanvas" class="w-full h-full rounded-full block"></canvas>
+                        <div class="w-full h-full aspect-square rounded-full p-1.5 sm:p-2.5 bg-gradient-to-br from-amber-300/40 via-white/15 to-fuchsia-400/35 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex items-center justify-center">
+                            <canvas id="wheelCanvas" class="w-full h-full aspect-square rounded-full block"></canvas>
                         </div>
 
                         <!-- Center Hub Button -->
                         <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
-                            class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-2 sm:border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
+                            class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 aspect-square rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-2 sm:border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
                             <span class="text-[9px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors leading-none">
                                 SPIN
                             </span>
@@ -682,8 +696,9 @@
         // =========================================================================
         function applyCleanMenuState() {
             if (isMenuHidden) {
-                // Clean view: only Spinning Wheel + minimal header controls
-                topHeader.className = 'flex items-center justify-between gap-3 mb-1 pb-2 border-b border-transparent transition-all duration-300';
+                // Fullscreen clean view: only Spinning Wheel + minimal header controls
+                document.body.classList.add('wheel-fullscreen-lock');
+                topHeader.className = 'flex items-center justify-between gap-2 sm:gap-3 mb-1 pb-1 border-b border-transparent transition-all duration-300 w-full shrink-0';
                 headerSubtitle.classList.add('hidden');
                 activeCountBadgeWrap.classList.add('hidden');
                 activeCountBadgeWrap.classList.remove('flex');
@@ -697,10 +712,11 @@
                 hiddenMenusDrawer.classList.add('hidden');
                 minimalFooter.classList.add('hidden');
 
-                mainGrid.className = 'grid grid-cols-1 items-center justify-items-center transition-all duration-300';
-                wheelStage.className = 'w-full max-w-xl flex flex-col items-center justify-center py-2 sm:py-4 relative';
+                mainGrid.className = 'w-full flex-1 min-h-0 grid grid-cols-1 items-center justify-items-center transition-all duration-300';
+                wheelStage.className = 'w-full h-full flex flex-col items-center justify-center py-1 sm:py-2 relative';
             } else {
                 // Full menu view opened by user
+                document.body.classList.remove('wheel-fullscreen-lock');
                 topHeader.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 pb-4 border-b border-white/10 transition-all duration-300';
                 headerSubtitle.classList.remove('hidden');
                 activeCountBadgeWrap.classList.remove('hidden');
@@ -715,7 +731,7 @@
                 hiddenMenusDrawer.classList.remove('hidden');
                 minimalFooter.classList.remove('hidden');
 
-                mainGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-all duration-300';
+                mainGrid.className = 'w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start transition-all duration-300';
                 wheelStage.className = 'lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 lg:p-7 flex flex-col items-center relative overflow-hidden w-full';
             }
 
@@ -748,23 +764,29 @@
         // =========================================================================
         function getResponsiveWheelSize() {
             const rect = wheelWrapper.getBoundingClientRect();
+            const measuredSide = rect.width > 0 && rect.height > 0
+                ? Math.min(rect.width, rect.height) - 14
+                : 0;
             const isLandscape = window.innerWidth > window.innerHeight;
             const isShortViewport = window.innerHeight < 680;
             const heightFactor = isLandscape && isShortViewport
-                ? 0.52
+                ? 0.50
                 : isShortViewport
-                    ? 0.56
-                    : 0.62;
+                    ? 0.54
+                    : 0.60;
             const maxByViewportHeight = Math.floor(window.innerHeight * heightFactor);
-            const maxByViewportWidth = Math.floor(window.innerWidth * (window.innerWidth < 640 ? 0.84 : 0.72));
-            const measuredWidth = rect.width > 0 ? Math.floor(rect.width - 14) : maxByViewportWidth;
-            const containerSize = Math.min(measuredWidth, maxByViewportWidth);
-            return Math.max(200, Math.min(containerSize, maxByViewportHeight, 440));
+            const maxByViewportWidth = Math.floor(window.innerWidth * (window.innerWidth < 640 ? 0.80 : 0.72));
+            const fallbackSide = Math.min(maxByViewportWidth, maxByViewportHeight);
+            const targetSide = measuredSide > 0 ? Math.min(measuredSide, fallbackSide) : fallbackSide;
+            return Math.max(200, Math.min(Math.floor(targetSide), 440));
         }
 
         function resizeWheelCanvas() {
-            const size = getResponsiveWheelSize();
+            const size = Math.round(getResponsiveWheelSize());
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            wheelWrapper.style.width = `${size + 14}px`;
+            wheelWrapper.style.height = `${size + 14}px`;
 
             wheelCanvas.width = Math.floor(size * dpr);
             wheelCanvas.height = Math.floor(size * dpr);
@@ -776,11 +798,12 @@
         }
 
         function drawWheel(size) {
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = size / 2 - 4;
+            const side = Math.min(size, size);
+            const cx = side / 2;
+            const cy = side / 2;
+            const radius = Math.max(10, side / 2 - 4);
 
-            ctx.clearRect(0, 0, size, size);
+            ctx.clearRect(0, 0, side, side);
 
             if (!participants.length) {
                 ctx.beginPath();
