@@ -36,11 +36,13 @@
     </script>
     <style>
         /* Custom styles for glassmorphism, wheel pointer, and clean scrollbars */
-        body {
+        html, body {
             font-family: 'Inter', system-ui, sans-serif;
             background-color: #070b14;
             color: #f8fafc;
             overflow-x: hidden;
+            max-width: 100vw;
+            touch-action: manipulation;
         }
 
         .ambient-bg {
@@ -98,33 +100,33 @@
     <div id="toastContainer" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- Main Container -->
-    <div id="appShell" class="min-h-screen max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 flex flex-col justify-between">
-        <div>
+    <div id="appShell" class="min-h-dvh w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 flex flex-col justify-between">
+        <div class="w-full">
             <!-- Minimal Top Header Bar (Clean by default) -->
-            <header id="topHeader" class="flex items-center justify-between gap-3 mb-2 pb-2 transition-all duration-300">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
-                        <i data-lucide="sparkles" class="w-5 h-5 text-slate-950"></i>
+            <header id="topHeader" class="flex items-center justify-between gap-2 sm:gap-3 mb-2 pb-2 transition-all duration-300 w-full">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-pink-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-950"></i>
                     </div>
-                    <div>
-                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-white to-fuchsia-200 bg-clip-text text-transparent">
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-200 via-white to-fuchsia-200 bg-clip-text text-transparent truncate">
                             Roda Undian Door Prize
                         </h1>
-                        <p id="headerSubtitle" class="hidden text-xs sm:text-sm text-slate-400">
+                        <p id="headerSubtitle" class="hidden text-xs sm:text-sm text-slate-400 truncate">
                             Putar roda keberuntungan &amp; raih hadiah spesial Anda
                         </p>
                     </div>
                 </div>
 
                 <!-- Minimal Controls: Toggle Menu & Sound -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <div id="activeCountBadgeWrap" class="hidden px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300 items-center gap-1.5">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div id="activeCountBadgeWrap" class="hidden px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-300 items-center gap-1.5">
                         <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
                         <span id="activeCountBadge">14 Peserta</span>
                     </div>
 
                     <button type="button" id="toggleMenuBtn"
-                        class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+                        class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
                         title="Tampilkan / Sembunyikan Menu">
                         <i id="toggleMenuIcon" data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-300"></i>
                         <span id="toggleMenuText" class="hidden">Menu</span>
@@ -138,20 +140,20 @@
             </header>
 
             <!-- Main Content Area: Clean Spinning Wheel Only by Default -->
-            <main id="mainGrid" class="grid grid-cols-1 items-center justify-items-center transition-all duration-300">
+            <main id="mainGrid" class="w-full grid grid-cols-1 items-center justify-items-center transition-all duration-300">
                 <!-- Spinning Wheel Stage -->
                 <section id="wheelStage" class="w-full max-w-xl flex flex-col items-center justify-center py-2 sm:py-4 relative">
                     <!-- Soft ambient glow behind wheel -->
-                    <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-amber-500/15 to-cyan-500/20 blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+                    <div class="w-60 h-60 sm:w-80 md:w-96 sm:h-80 md:h-96 rounded-full bg-gradient-to-tr from-fuchsia-600/20 via-amber-500/15 to-cyan-500/20 blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
 
                     <!-- Active Prize Banner (Hidden when menu is hidden for clean view) -->
                     <div id="activePrizeBanner" class="hidden w-full mb-4 p-3 sm:p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-fuchsia-500/15 border border-amber-400/25 items-center justify-between gap-3 relative z-10">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div id="activePrizeVisual" class="w-12 h-12 rounded-xl bg-slate-900/90 border border-white/15 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
-                                <i data-lucide="gift" class="w-6 h-6 text-amber-400"></i>
+                            <div id="activePrizeVisual" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900/90 border border-white/15 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+                                <i data-lucide="gift" class="w-5 h-5 sm:w-6 sm:h-6 text-amber-400"></i>
                             </div>
                             <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Hadiah Diperebutkan</span>
                                     <span id="activePrizeModeBadge" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-200 text-[10px] font-semibold">Manual</span>
                                 </div>
@@ -162,10 +164,10 @@
                     </div>
 
                     <!-- Wheel Container -->
-                    <div id="wheelWrapper" class="relative w-full max-w-[330px] sm:max-w-[410px] lg:max-w-[440px] aspect-square flex items-center justify-center select-none z-10">
+                    <div id="wheelWrapper" class="relative w-full max-w-[78vw] sm:max-w-[380px] md:max-w-[420px] lg:max-w-[440px] aspect-square flex items-center justify-center select-none z-10">
                         <!-- Top Pointer / Arrow -->
-                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
-                            <svg width="44" height="52" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <div class="absolute -top-3.5 sm:-top-4 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
+                            <svg class="w-9 h-11 sm:w-11 sm:h-[52px]" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M22 50L5.5 14.5C3.4 10 6.7 5 11.6 5H32.4C37.3 5 40.6 10 38.5 14.5L22 50Z" fill="url(#pointerGrad)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round" />
                                 <circle cx="22" cy="14" r="4.5" fill="#0F172A" />
                                 <defs>
@@ -179,13 +181,13 @@
                         </div>
 
                         <!-- Outer Decorative Ring -->
-                        <div class="w-full h-full rounded-full p-2 sm:p-2.5 bg-gradient-to-br from-amber-300/40 via-white/15 to-fuchsia-400/35 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex items-center justify-center">
+                        <div class="w-full h-full rounded-full p-1.5 sm:p-2.5 bg-gradient-to-br from-amber-300/40 via-white/15 to-fuchsia-400/35 shadow-[0_0_50px_rgba(245,158,11,0.2)] flex items-center justify-center">
                             <canvas id="wheelCanvas" class="w-full h-full rounded-full"></canvas>
                         </div>
 
                         <!-- Center Hub Button -->
                         <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
-                            class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group">
+                            class="w-14 h-14 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group">
                             <span class="text-[10px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors">
                                 SPIN
                             </span>
@@ -194,10 +196,10 @@
                     </div>
 
                     <!-- Primary Spin CTA Button -->
-                    <div class="mt-5 sm:mt-6 w-full max-w-xs z-10">
+                    <div class="mt-5 sm:mt-6 w-full max-w-[280px] sm:max-w-xs z-10">
                         <button type="button" id="spinBtn"
-                            class="w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:via-orange-400 hover:to-pink-400 text-slate-950 font-extrabold text-base sm:text-lg tracking-wide shadow-xl shadow-orange-500/30 hover:shadow-orange-400/45 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                            <i data-lucide="play" class="w-5 h-5 fill-slate-950"></i>
+                            class="w-full py-3.5 sm:py-4 px-5 sm:px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:via-orange-400 hover:to-pink-400 text-slate-950 font-extrabold text-sm sm:text-lg tracking-wide shadow-xl shadow-orange-500/30 hover:shadow-orange-400/45 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-slate-950"></i>
                             <span id="spinBtnText">PUTAR RODA</span>
                         </button>
                     </div>
@@ -380,31 +382,31 @@
     </div>
 
     <!-- Winner Announcement Modal -->
-    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-7 text-center relative overflow-hidden animate-pop-in border border-amber-400/30">
+    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
+        <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-7 text-center relative overflow-hidden animate-pop-in border border-amber-400/30 my-auto">
             <div class="w-48 h-48 rounded-full bg-amber-400/20 blur-3xl absolute -top-16 left-1/2 -translate-x-1/2 pointer-events-none"></div>
 
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-500 to-pink-600 mx-auto mb-4 flex items-center justify-center shadow-lg shadow-orange-500/30 relative z-10">
-                <i data-lucide="award" class="w-9 h-9 text-slate-950"></i>
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-500 to-pink-600 mx-auto mb-3 sm:mb-4 flex items-center justify-center shadow-lg shadow-orange-500/30 relative z-10">
+                <i data-lucide="award" class="w-7 h-7 sm:w-9 sm:h-9 text-slate-950"></i>
             </div>
 
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2 relative z-10">
                 Selamat! Pemenang Terpilih
             </span>
 
-            <h3 id="modalWinnerName" class="text-2xl sm:text-3xl font-black text-white tracking-tight mb-4 relative z-10">
+            <h3 id="modalWinnerName" class="text-xl sm:text-3xl font-black text-white tracking-tight mb-4 break-words relative z-10">
                 Nama Pemenang
             </h3>
 
             <!-- Prize Showcase Inside Modal -->
-            <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-white/10 flex items-center gap-3.5 text-left mb-6 relative z-10">
-                <div id="modalPrizeImageWrap" class="w-16 h-16 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
-                    <i data-lucide="gift" class="w-7 h-7 text-amber-400"></i>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-slate-900/85 border border-white/10 flex items-center gap-3 sm:gap-3.5 text-left mb-5 sm:mb-6 relative z-10">
+                <div id="modalPrizeImageWrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                    <i data-lucide="gift" class="w-6 h-6 sm:w-7 sm:h-7 text-amber-400"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Hadiah Door Prize</p>
-                    <p id="modalPrizeTitle" class="text-base font-extrabold text-white truncate">Pajero Sport</p>
-                    <p id="modalPrizeSubtitle" class="text-xs text-slate-400 truncate">Siap diserahkan kepada pemenang</p>
+                    <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">Hadiah Door Prize</p>
+                    <p id="modalPrizeTitle" class="text-sm sm:text-base font-extrabold text-white truncate">Pajero Sport</p>
+                    <p id="modalPrizeSubtitle" class="text-[11px] sm:text-xs text-slate-400 truncate">Siap diserahkan kepada pemenang</p>
                 </div>
             </div>
 
@@ -738,13 +740,22 @@
         // =========================================================================
         // 6. SPINNING WHEEL RENDERING & PHYSICS
         // =========================================================================
-        function resizeWheelCanvas() {
+        function getResponsiveWheelSize() {
             const rect = wheelWrapper.getBoundingClientRect();
-            const size = Math.max(240, Math.floor(rect.width - 16));
+            const isLandscapeSmall = window.innerHeight < 620 && window.innerWidth > window.innerHeight;
+            const maxByViewportHeight = isLandscapeSmall
+                ? Math.floor(window.innerHeight * 0.56)
+                : Math.floor(window.innerHeight * 0.62);
+            const containerSize = Math.floor((rect.width || Math.min(window.innerWidth * 0.82, 420)) - 14);
+            return Math.max(210, Math.min(containerSize, maxByViewportHeight, 440));
+        }
+
+        function resizeWheelCanvas() {
+            const size = getResponsiveWheelSize();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            wheelCanvas.width = size * dpr;
-            wheelCanvas.height = size * dpr;
+            wheelCanvas.width = Math.floor(size * dpr);
+            wheelCanvas.height = Math.floor(size * dpr);
             wheelCanvas.style.width = `${size}px`;
             wheelCanvas.style.height = `${size}px`;
 
@@ -802,12 +813,11 @@
 
                 // Participant label
                 ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(startAngle + arcAngle / 2);
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-
-                const fontSize = count > 18 ? 11 : count > 12 ? 12.5 : 14;
+                const fontSize = count > 18
+                    ? Math.max(9.5, Math.round(size * 0.025))
+                    : count > 12
+                        ? Math.max(10.5, Math.round(size * 0.029))
+                        : Math.max(12, Math.round(size * 0.033));
                 ctx.font = `800 ${fontSize}px Inter, sans-serif`;
                 ctx.fillStyle = '#ffffff';
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
@@ -815,7 +825,8 @@
                 ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 1;
 
-                const maxTextWidth = radius * 0.62;
+                const hubClearance = Math.max(36, size * 0.11);
+                const maxTextWidth = Math.max(40, radius - hubClearance - 22);
                 let label = participants[i];
                 while (ctx.measureText(label).width > maxTextWidth && label.length > 3) {
                     label = label.slice(0, -1);
@@ -824,7 +835,7 @@
                     label = `${label.slice(0, -1)}…`;
                 }
 
-                ctx.fillText(label, radius - 18, 0);
+                ctx.fillText(label, radius - Math.max(12, Math.round(size * 0.038)), 0);
                 ctx.restore();
             }
 
@@ -892,8 +903,7 @@
                     playTickSound();
                 }
 
-                const rect = wheelWrapper.getBoundingClientRect();
-                const size = Math.max(240, Math.floor(rect.width - 16));
+                const size = getResponsiveWheelSize();
                 drawWheel(size);
 
                 if (progress < 1) {
@@ -1453,6 +1463,14 @@
             resizeWheelCanvas();
             confettiCanvas.width = window.innerWidth;
             confettiCanvas.height = window.innerHeight;
+        });
+
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                resizeWheelCanvas();
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }, 120);
         });
 
         // Initial Render with Clean Wheel View
