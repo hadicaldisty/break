@@ -64,6 +64,12 @@
             filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
         }
 
+        /* Prevent text overlap and horizontal overflow across viewports */
+        #wheelCanvas {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
         /* Custom sleek scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -187,11 +193,11 @@
 
                         <!-- Center Hub Button -->
                         <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
-                            class="w-14 h-14 sm:w-18 sm:h-18 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group">
-                            <span class="text-[10px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors">
+                            class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
+                            <span class="text-[10px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors leading-none">
                                 SPIN
                             </span>
-                            <i data-lucide="zap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mt-0.5"></i>
+                            <i data-lucide="zap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mt-0.5 shrink-0"></i>
                         </button>
                     </div>
 
@@ -811,31 +817,54 @@
                 ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
                 ctx.stroke();
 
-                // Participant label
+                // Participant label rotated cleanly along segment bisector so text never overlaps
                 ctx.save();
-                const fontSize = count > 18
-                    ? Math.max(9.5, Math.round(size * 0.025))
+                const midAngle = startAngle + arcAngle / 2;
+                ctx.translate(cx, cy);
+                ctx.rotate(midAngle);
+
+                const hubRadius = Math.max(28, size * 0.095);
+                const innerMargin = hubRadius + Math.max(10, size * 0.03);
+                const outerMargin = radius - Math.max(12, size * 0.038);
+                const availableRadialSpace = Math.max(28, outerMargin - innerMargin);
+
+                // Clamp font size by both wheel size and angular chord height at mid-radius
+                const midRadius = (innerMargin + outerMargin) / 2;
+                const chordHeight = Math.max(10, 2 * midRadius * Math.sin(arcAngle / 2) * 0.72);
+                const baseFont = count > 18
+                    ? size * 0.023
                     : count > 12
-                        ? Math.max(10.5, Math.round(size * 0.029))
-                        : Math.max(12, Math.round(size * 0.033));
+                        ? size * 0.027
+                        : size * 0.032;
+                const fontSize = Math.max(9, Math.min(15, Math.round(Math.min(baseFont, chordHeight))));
+
                 ctx.font = `800 ${fontSize}px Inter, sans-serif`;
                 ctx.fillStyle = '#ffffff';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
                 ctx.shadowBlur = 4;
                 ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 1;
 
-                const hubClearance = Math.max(36, size * 0.11);
-                const maxTextWidth = Math.max(40, radius - hubClearance - 22);
                 let label = participants[i];
-                while (ctx.measureText(label).width > maxTextWidth && label.length > 3) {
+                while (ctx.measureText(label).width > availableRadialSpace && label.length > 2) {
                     label = label.slice(0, -1);
                 }
                 if (label !== participants[i]) {
                     label = `${label.slice(0, -1)}…`;
                 }
 
-                ctx.fillText(label, radius - Math.max(12, Math.round(size * 0.038)), 0);
+                // Flip text upside-down on left hemisphere so it remains readable & upright
+                const normalizedAngle = ((midAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                if (normalizedAngle > Math.PI / 2 && normalizedAngle < (Math.PI * 3) / 2) {
+                    ctx.rotate(Math.PI);
+                    ctx.textAlign = 'left';
+                    ctx.fillText(label, -outerMargin, 0);
+                } else {
+                    ctx.fillText(label, outerMargin, 0);
+                }
+
                 ctx.restore();
             }
 
@@ -1480,6 +1509,7 @@
         renderParticipantsList();
         renderWinnerHistory();
         applyCleanMenuState();
+        lucide.createIcons();
     </script>
 </body>
 </html>
