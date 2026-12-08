@@ -1,1 +1,2481 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BKD KALSEL // CYBER BROADCAST CONTROL SYSTEM</title>
+  <!-- Offline Self-Contained Styles (Zero External Network Dependencies) -->
+  <style>
+    :root {
+      --cyber-bg: #05080f;
+      --cyber-panel: #0B1120;
+      --cyber-surface: #11192E;
+      --cyber-elevated: #17223E;
+      --cyber-cyan: #00f0ff;
+      --cyber-magenta: #ff2a5f;
+      --cyber-green: #10b981;
+      --cyber-amber: #f59e0b;
+    }
 
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--cyber-bg);
+      color: #f1f5f9;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-sans { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .font-display { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.03em; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    /* Layout & Utility Classes (Offline Replacement for Tailwind) */
+    .min-h-screen { min-height: 100vh; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pl-1\.5 { padding-left: 0.375rem; }
+    .pr-1 { padding-right: 0.25rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    .w-full { width: 100%; }
+    .w-screen { width: 100vw; }
+    .h-screen { height: 100vh; }
+    .h-full { height: 100%; }
+    .w-1\.5 { width: 0.375rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .w-3 { width: 0.75rem; }
+    .h-3 { height: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .h-5 { height: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .h-6 { height: 1.5rem; }
+    .w-8 { width: 2rem; }
+    .w-10 { width: 2.5rem; }
+    .h-10 { height: 2.5rem; }
+    .w-11 { width: 2.75rem; }
+    .h-11 { height: 2.75rem; }
+    .w-12 { width: 3rem; }
+    .w-16 { width: 4rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-\[1920px\] { max-width: 1920px; }
+    .max-h-\[390px\] { max-height: 390px; }
+    .max-h-\[calc\(100vh-112px\)\] { max-height: calc(100vh - 112px); }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .top-0 { top: 0; }
+    .top-4 { top: 1rem; }
+    .right-4 { right: 1rem; }
+    .bottom-0 { bottom: 0; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .inset-x-0 { left: 0; right: 0; }
+    .z-10 { z-index: 10; }
+    .z-30 { z-index: 30; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .z-\[9999\] { z-index: 9999; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .leading-tight { line-height: 1.25; }
+    .leading-snug { line-height: 1.375; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; border-color: #1e293b; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-dashed { border-style: dashed; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-l { border-left-width: 1px; border-left-style: solid; }
+    .border-b-2 { border-bottom-width: 2px; }
+    .border-transparent { border-color: transparent; }
+
+    .bg-black { background-color: #000000; }
+    .bg-transparent { background-color: transparent; }
+    .bg-white { background-color: #ffffff; }
+    .bg-cyber-bg { background-color: var(--cyber-bg); }
+    .bg-cyber-bg\/60 { background-color: rgba(5, 8, 15, 0.6); }
+    .bg-cyber-bg\/95 { background-color: rgba(5, 8, 15, 0.95); }
+    .bg-cyber-panel\/95 { background-color: rgba(11, 17, 32, 0.95); }
+    .bg-cyber-surface { background-color: var(--cyber-surface); }
+    .bg-cyber-elevated { background-color: var(--cyber-elevated); }
+    .bg-cyber-cyan { background-color: var(--cyber-cyan); }
+    .bg-cyber-cyan\/10 { background-color: rgba(0, 240, 255, 0.1); }
+    .bg-cyber-cyan\/15 { background-color: rgba(0, 240, 255, 0.15); }
+    .bg-cyber-cyan\/20 { background-color: rgba(0, 240, 255, 0.2); }
+    .bg-cyber-magenta { background-color: var(--cyber-magenta); }
+    .bg-cyber-magenta\/10 { background-color: rgba(255, 42, 95, 0.1); }
+    .bg-cyber-magenta\/15 { background-color: rgba(255, 42, 95, 0.15); }
+    .bg-cyber-magenta\/25 { background-color: rgba(255, 42, 95, 0.25); }
+    .bg-cyber-magenta\/30 { background-color: rgba(255, 42, 95, 0.3); }
+    .bg-cyber-green { background-color: var(--cyber-green); }
+    .bg-cyber-green\/20 { background-color: rgba(16, 185, 129, 0.2); }
+    .bg-cyber-amber { background-color: var(--cyber-amber); }
+    .bg-cyber-amber\/20 { background-color: rgba(245, 158, 11, 0.2); }
+    .bg-sky-500\/25 { background-color: rgba(14, 165, 233, 0.25); }
+    .bg-amber-950\/95 { background-color: rgba(69, 26, 3, 0.95); }
+    .bg-emerald-950\/95 { background-color: rgba(2, 44, 34, 0.95); }
+    .bg-cyber-magenta\/95 { background-color: rgba(255, 42, 95, 0.95); }
+
+    .bg-gradient-to-r { background-image: linear-gradient(90deg, var(--cyber-cyan), #38bdf8, var(--cyber-magenta)); }
+
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-950 { color: #020617; }
+    .text-cyan-100 { color: #cffafe; }
+    .text-cyber-cyan { color: var(--cyber-cyan); }
+    .text-cyber-magenta { color: var(--cyber-magenta); }
+    .text-cyber-green { color: var(--cyber-green); }
+    .text-cyber-amber { color: var(--cyber-amber); }
+    .text-amber-100 { color: #fef3c7; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-emerald-100 { color: #d1fae5; }
+    .text-sky-200 { color: #bae6fd; }
+
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/90 { border-color: rgba(51, 65, 85, 0.9); }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-cyber-cyan { border-color: var(--cyber-cyan); }
+    .border-cyber-cyan\/20 { border-color: rgba(0, 240, 255, 0.2); }
+    .border-cyber-cyan\/25 { border-color: rgba(0, 240, 255, 0.25); }
+    .border-cyber-cyan\/30 { border-color: rgba(0, 240, 255, 0.3); }
+    .border-cyber-cyan\/40 { border-color: rgba(0, 240, 255, 0.4); }
+    .border-cyber-cyan\/45 { border-color: rgba(0, 240, 255, 0.45); }
+    .border-cyber-cyan\/50 { border-color: rgba(0, 240, 255, 0.5); }
+    .border-cyber-magenta { border-color: var(--cyber-magenta); }
+    .border-cyber-magenta\/30 { border-color: rgba(255, 42, 95, 0.3); }
+    .border-cyber-magenta\/40 { border-color: rgba(255, 42, 95, 0.4); }
+    .border-cyber-green\/40 { border-color: rgba(16, 185, 129, 0.4); }
+    .border-cyber-amber { border-color: var(--cyber-amber); }
+    .border-sky-400 { border-color: #38bdf8; }
+    .border-rose-300 { border-color: #fda4af; }
+
+    .object-cover { object-fit: cover; }
+    .object-contain { object-fit: contain; }
+    .cursor-pointer { cursor: pointer; }
+    .pointer-events-none { pointer-events: none; }
+    .select-none { user-select: none; }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.45); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); }
+
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (min-width: 640px) {
+      .sm\:inline-flex { display: inline-flex; }
+      .sm\:flex { display: flex; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .sm\:col-span-1 { grid-column: span 1 / span 1; }
+    }
+
+    @media (min-width: 1280px) {
+      .xl\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .xl\:col-span-7 { grid-column: span 7 / span 7; }
+      .xl\:col-span-5 { grid-column: span 5 / span 5; }
+    }
+
+    button { cursor: pointer; background: transparent; border: 0; color: inherit; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    input, textarea, select { font-family: inherit; }
+    button:hover, a:hover, label:hover { filter: brightness(1.06); }
+    .transition { transition: all 0.18s ease; }
+
+    /* Offline Inline SVG Icon Helper */
+    .ico {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      flex-shrink: 0;
+      vertical-align: middle;
+      background-color: currentColor;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+    .ico-volume-x { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cline x1='23' y1='9' x2='17' y2='15'/%3E%3Cline x1='17' y1='9' x2='23' y2='15'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cline x1='23' y1='9' x2='17' y2='15'/%3E%3Cline x1='17' y1='9' x2='23' y2='15'/%3E%3C/svg%3E"); }
+    .ico-volume-2 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E"); }
+    .ico-tv { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='15' rx='2' ry='2'/%3E%3Cpolyline points='17 2 12 7 7 2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='15' rx='2' ry='2'/%3E%3Cpolyline points='17 2 12 7 7 2'/%3E%3C/svg%3E"); }
+    .ico-skip-back { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='19 20 9 12 19 4 19 20'/%3E%3Cline x1='5' y1='19' x2='5' y2='5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='19 20 9 12 19 4 19 20'/%3E%3Cline x1='5' y1='19' x2='5' y2='5'/%3E%3C/svg%3E"); }
+    .ico-play { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='5 3 19 12 5 21 5 3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='5 3 19 12 5 21 5 3'/%3E%3C/svg%3E"); }
+    .ico-pause { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E"); }
+    .ico-skip-forward { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='5 4 15 12 5 20 5 4'/%3E%3Cline x1='19' y1='5' x2='19' y2='19'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='5 4 15 12 5 20 5 4'/%3E%3Cline x1='19' y1='5' x2='19' y2='19'/%3E%3C/svg%3E"); }
+    .ico-shield { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E"); }
+    .ico-scroll-text { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4'/%3E%3Cpath d='M19 17V5a2 2 0 0 0-2-2H4'/%3E%3Cline x1='14' y1='8' x2='10' y2='8'/%3E%3Cline x1='16' y1='12' x2='10' y2='12'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4'/%3E%3Cpath d='M19 17V5a2 2 0 0 0-2-2H4'/%3E%3Cline x1='14' y1='8' x2='10' y2='8'/%3E%3Cline x1='16' y1='12' x2='10' y2='12'/%3E%3C/svg%3E"); }
+    .ico-megaphone { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 18-5v12L3 14v-3z'/%3E%3Cpath d='M11.6 16.8a3 3 0 1 1-5.8-1.6'/%3E%3C/svg%3E"); }
+    .ico-snowflake { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='2' y1='12' x2='22' y2='12'/%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cpath d='m20 16-4-4 4-4'/%3E%3Cpath d='m4 8 4 4-4 4'/%3E%3Cpath d='m16 4-4 4-4-4'/%3E%3Cpath d='m8 20 4-4 4 4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='2' y1='12' x2='22' y2='12'/%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cpath d='m20 16-4-4 4-4'/%3E%3Cpath d='m4 8 4 4-4 4'/%3E%3Cpath d='m16 4-4 4-4-4'/%3E%3Cpath d='m8 20 4-4 4 4'/%3E%3C/svg%3E"); }
+    .ico-eye-off { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'/%3E%3Cline x1='1' y1='1' x2='23' y2='23'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'/%3E%3Cline x1='1' y1='1' x2='23' y2='23'/%3E%3C/svg%3E"); }
+    .ico-clapperboard { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z'/%3E%3Cpath d='m6.2 5.3 3.1 3.9'/%3E%3Cpath d='m12.4 3.4 3.1 4'/%3E%3Cpath d='M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z'/%3E%3Cpath d='m6.2 5.3 3.1 3.9'/%3E%3Cpath d='m12.4 3.4 3.1 4'/%3E%3Cpath d='M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E"); }
+    .ico-radio { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.9 19.1C1 15.2 1 8.8 4.9 4.9'/%3E%3Cpath d='M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5'/%3E%3Cpath d='M19.1 4.9C23 8.8 23 15.1 19.1 19'/%3E%3C/svg%3E"); }
+    .ico-folder-plus { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z'/%3E%3Cline x1='12' y1='10' x2='12' y2='16'/%3E%3Cline x1='9' y1='13' x2='15' y2='13'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z'/%3E%3Cline x1='12' y1='10' x2='12' y2='16'/%3E%3Cline x1='9' y1='13' x2='15' y2='13'/%3E%3C/svg%3E"); }
+    .ico-upload { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' y1='3' x2='12' y2='15'/%3E%3C/svg%3E"); }
+    .ico-list-video { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12H3'/%3E%3Cpath d='M16 6H3'/%3E%3Cpath d='M12 18H3'/%3E%3Cpath d='m16 12 5 3-5 3v-6Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12H3'/%3E%3Cpath d='M16 6H3'/%3E%3Cpath d='M12 18H3'/%3E%3Cpath d='m16 12 5 3-5 3v-6Z'/%3E%3C/svg%3E"); }
+    .ico-monitor { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2' ry='2'/%3E%3Cline x1='8' y1='21' x2='16' y2='21'/%3E%3Cline x1='12' y1='17' x2='12' y2='21'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='20' height='14' rx='2' ry='2'/%3E%3Cline x1='8' y1='21' x2='16' y2='21'/%3E%3Cline x1='12' y1='17' x2='12' y2='21'/%3E%3C/svg%3E"); }
+    .ico-chevron-up { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'/%3E%3C/svg%3E"); }
+    .ico-chevron-down { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
+    .ico-trash-2 { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E"); }
+  </style>
+  <style>
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #05080f; }
+    ::-webkit-scrollbar-thumb { background: #1e2d4d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+    /* Visually hidden input file (NEVER display: none) so browser file dialogs trigger reliably */
+    .sr-file-input {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      opacity: 0 !important;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .animate-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll linear infinite;
+    }
+
+    @keyframes kenBurnsZoom {
+      0% { transform: scale(1) translate(0, 0); }
+      100% { transform: scale(1.09) translate(-1%, -1%); }
+    }
+    .animate-ken-burns {
+      animation: kenBurnsZoom 14s ease-out forwards;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 42, 95, 0.75); }
+      50% { box-shadow: 0 0 0 7px rgba(255, 42, 95, 0); }
+    }
+    .live-pulse {
+      animation: livePulse 1.8s infinite;
+    }
+
+    @keyframes stageFadeIn {
+      0% { opacity: 0.25; }
+      100% { opacity: 1; }
+    }
+    .stage-fade-enter {
+      animation: stageFadeIn 0.35s ease-out forwards;
+    }
+
+    @keyframes stageSlideIn {
+      0% { transform: translateX(4%); opacity: 0.3; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    .stage-slide-enter {
+      animation: stageSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Subtle Cyber Grid & HUD Glow */
+    .cyber-grid-bg {
+      background-color: #05080f;
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .hud-panel {
+      background: rgba(11, 17, 32, 0.94);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 240, 255, 0.08);
+    }
+
+    .hud-chamfer {
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+
+    /* Dark Cyber Matte Canvas (Default Minimal Canvas when Playlist Empty) */
+    .cyber-matte-canvas {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(0, 240, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(255, 42, 95, 0.1) 0%, transparent 45%),
+        linear-gradient(135deg, #05080f 0%, #0A1224 50%, #060A14 100%);
+    }
+
+    .cyber-hud-lines {
+      background-image:
+        linear-gradient(to right, rgba(0, 240, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    body.output-mode {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body class="cyber-grid-bg text-slate-100 font-sans antialiased selection:bg-cyber-cyan/30 selection:text-cyan-100">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: OPERATOR CYBER BROADCAST CONTROL DECK (STRICTLY MUTED)        -->
+  <!-- ===================================================================== -->
+  <div id="control-deck-app" class="min-h-screen flex flex-col">
+
+    <!-- SIMPLIFIED CYBER TOP HEADER BAR (NO CLOCK) -->
+    <header class="bg-cyber-panel/95 backdrop-blur-md border-b border-cyber-cyan/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-lg">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-cyber-surface border border-cyber-cyan/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.2)] shrink-0">
+          <svg class="w-6 h-6 text-cyber-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z" fill="rgba(0,240,255,0.12)"/>
+            <path d="M12 6l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L12 6z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-wider text-white uppercase">
+              BKD PROVINSI KALIMANTAN SELATAN <span class="text-cyber-cyan">//</span> CYBER BROADCAST CONTROL SYSTEM
+            </h1>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-widest bg-cyber-cyan/10 text-cyber-cyan border border-cyber-cyan/30">
+              OFFLINE LOCAL HUD
+            </span>
+          </div>
+          <p class="text-[11px] font-mono text-slate-400">
+            DUAL-SCREEN VIDEOTRON SWITCHER &amp; LOCAL MEDIA ENGINE
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Audio Routing Badge + Dual Screen Sync Status + Launch Output Button -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <!-- Audio Routing Policy Badge -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-cyber-bg border border-cyber-cyan/30 px-2.5 py-1.5 rounded-lg" title="Seluruh monitor di Control Deck dibisukan. Audio hanya keluar pada Layar Output Videotron.">
+          <span class="ico ico-volume-x w-3.5 h-3.5 text-cyber-cyan" aria-hidden="true"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-cyber-cyan">
+            DECK MUTED // AUDIO &rarr; OUTPUT ONLY
+          </span>
+        </div>
+
+        <!-- Dual-Screen Sync Indicator -->
+        <div class="flex items-center gap-2 bg-cyber-bg border border-slate-800 px-3 py-1.5 rounded-lg">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-label" class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300">WAITING OUTPUT</span>
+        </div>
+
+        <!-- Prominent Cyber Neon Cyan/Magenta Output Launcher -->
+        <button type="button" onclick="openVideotronWindow()" class="hud-chamfer px-4 py-2.5 bg-gradient-to-r from-cyber-cyan via-sky-400 to-cyber-magenta hover:brightness-110 text-slate-950 font-display font-extrabold text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(0,240,255,0.35)] flex items-center gap-2 transition transform active:scale-95">
+          <span class="ico ico-tv w-4 h-4 stroke-[2.5]" aria-hidden="true"></span>
+          <span>BUKA LAYAR VIDEOTRON (OUTPUT)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN ERGONOMIC WORKSPACE: LEFT 55% (7/12) + RIGHT 45% (5/12) -->
+    <main class="flex-1 p-3 max-w-[1920px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3">
+
+      <!-- =================================================================== -->
+      <!-- LEFT COLUMN (55% / 7 COLS): SINGLE LIVE MONITOR + NAV + DSK CONSOLE -->
+      <!-- =================================================================== -->
+      <div class="xl:col-span-7 flex flex-col gap-3">
+
+        <!-- 1. SINGLE LARGE PROGRAM / LIVE MONITOR + DIRECT TRANSPORT NAVIGATION -->
+        <div class="hud-panel p-3 rounded-xl flex flex-col gap-3">
+          
+          <!-- Monitor Header -->
+          <div class="flex items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded bg-cyber-magenta text-white font-mono text-[10px] font-extrabold tracking-widest flex items-center gap-1.5 live-pulse shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                PROGRAM // LIVE ON-AIR
+              </span>
+              <span id="pgm-scene-badge" class="text-xs font-mono text-slate-200 font-bold truncate">
+                EMPTY QUEUE
+              </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-mono text-slate-400">
+                <span class="ico ico-volume-x w-3 h-3 text-cyber-cyan" aria-hidden="true"></span> DECK MUTED
+              </span>
+              <span id="pgm-status-flags" class="text-[10px] font-mono font-bold text-cyber-cyan flex items-center gap-1">
+                STANDBY (PAUSED)
+              </span>
+            </div>
+          </div>
+
+          <!-- Full-Width 16:9 Program Monitor Canvas -->
+          <div class="rounded-lg overflow-hidden border-2 border-cyber-magenta bg-black shadow-[0_0_24px_rgba(255,42,95,0.28)] relative">
+            <div id="program-monitor-mount" class="stage-wrapper"></div>
+          </div>
+
+          <!-- DIRECT NAVIGATION BAR BELOW PROGRAM // LIVE ON-AIR: PREV | PLAY/PAUSE | NEXT -->
+          <div class="bg-cyber-bg/95 border border-cyber-cyan/30 rounded-xl p-2.5 flex flex-col gap-2.5">
+            
+            <!-- Primary Transport Buttons Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              
+              <!-- Prominent PREV / PLAY-PAUSE / NEXT Controls -->
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="prevPlaylistItem()" title="Media Sebelumnya (Panah Kiri)" class="hud-chamfer px-3.5 py-2 rounded-lg bg-cyber-surface hover:bg-cyber-elevated border border-cyber-cyan/40 text-cyber-cyan font-mono text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition transform active:scale-95">
+                  <span class="ico ico-skip-back w-4 h-4" aria-hidden="true"></span>
+                  <span>PREV</span>
+                </button>
+
+                <button type="button" id="btn-pl-playpause" onclick="togglePlaylistPlayPause()" title="Play / Pause (Spasi)" class="hud-chamfer px-5 py-2 rounded-lg bg-cyber-green text-slate-950 font-mono text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition transform active:scale-95">
+                  <span class="ico ico-play w-4 h-4" aria-hidden="true"></span>
+                  <span>PLAY</span>
+                </button>
+
+                <button type="button" onclick="nextPlaylistItem()" title="Media Berikutnya (Panah Kanan)" class="hud-chamfer px-3.5 py-2 rounded-lg bg-cyber-surface hover:bg-cyber-elevated border border-cyber-cyan/40 text-cyber-cyan font-mono text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition transform active:scale-95">
+                  <span>NEXT</span>
+                  <span class="ico ico-skip-forward w-4 h-4" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <!-- Secondary Playback & Output Audio Controls -->
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btn-pl-autoadvance" onclick="togglePlaylistAutoAdvance()" title="Otomatis Lanjut Item Berikutnya (Default OFF)" class="px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-extrabold uppercase transition">
+                  AUTO-NEXT
+                </button>
+                <button type="button" id="btn-pl-loop" onclick="togglePlaylistLoop()" title="Ulangi Playlist" class="px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-extrabold uppercase transition">
+                  LOOP
+                </button>
+
+                <!-- Output Window Audio Routing Control -->
+                <div class="flex items-center gap-1.5 pl-1.5 border-l border-slate-800" title="Kontrol Suara Video pada Layar Output Videotron (Control Deck selalu mute)">
+                  <button type="button" id="btn-pl-mute" onclick="togglePlaylistMute()" class="px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-extrabold uppercase flex items-center gap-1 transition">
+                    <span class="ico ico-volume-2 w-3.5 h-3.5" aria-hidden="true"></span>
+                    <span>OUT</span>
+                  </button>
+                  <input type="range" id="input-pl-volume" min="0" max="1" step="0.05" value="1" oninput="setPlaylistVolume(Number(this.value))" class="w-16 accent-cyber-cyan cursor-pointer" />
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Interactive Timeline Scrubber -->
+            <div class="flex items-center gap-3">
+              <span id="pl-time-elapsed" class="font-mono text-[11px] text-slate-400 w-10 text-right">00:00</span>
+              <div onclick="seekPlaylistProgress(event)" class="flex-1 h-2.5 bg-cyber-surface rounded-full overflow-hidden border border-cyber-cyan/30 cursor-pointer relative">
+                <div id="pl-progress-fill" class="h-full bg-gradient-to-r from-cyber-cyan to-cyber-magenta transition-all duration-150" style="width: 0%"></div>
+              </div>
+              <span id="pl-time-remaining" class="font-mono text-[11px] text-cyber-cyan font-bold w-12">-00:00</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2. MASTER DSK OVERLAYS & TRANSITION CONSOLE -->
+        <div class="hud-panel p-3 rounded-xl flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-cyber-cyan">
+                DSK OVERLAYS &amp; SAFETY:
+              </span>
+            </div>
+
+            <!-- Transition Effect Selector for Direct Playlist Switching -->
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono font-bold uppercase text-slate-400">TRANSISI PINDAH MEDIA:</span>
+              <select id="transition-type" onchange="updateState('transition', this.value)" class="bg-cyber-surface border border-slate-700 font-mono text-[11px] font-bold rounded px-2 py-1 text-cyber-cyan focus:outline-none focus:border-cyber-cyan">
+                <option value="fade">FADE (0.35s)</option>
+                <option value="cut">CUT (0.0s)</option>
+                <option value="slide">SLIDE (0.35s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <button type="button" id="btn-bug-logo" onclick="toggleBooleanState('showBugLogo')" class="py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+              <span class="ico ico-shield w-3.5 h-3.5" aria-hidden="true"></span>
+              <span>LOGO BUG</span>
+            </button>
+            <button type="button" id="btn-ticker" onclick="toggleBooleanState('showTicker')" class="py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+              <span class="ico ico-scroll-text w-3.5 h-3.5" aria-hidden="true"></span>
+              <span>RUNNING TEXT</span>
+            </button>
+            <button type="button" id="btn-flash-banner" onclick="toggleBooleanState('showFlashBanner')" class="py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+              <span class="ico ico-megaphone w-3.5 h-3.5" aria-hidden="true"></span>
+              <span>FLASH ALERT</span>
+            </button>
+            <button type="button" id="btn-freeze" onclick="toggleBooleanState('freeze')" class="py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+              <span class="ico ico-snowflake w-3.5 h-3.5" aria-hidden="true"></span>
+              <span>FREEZE</span>
+            </button>
+            <button type="button" id="btn-ftb" onclick="toggleBooleanState('ftb')" class="col-span-2 sm:col-span-1 py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition">
+              <span class="ico ico-eye-off w-3.5 h-3.5" aria-hidden="true"></span>
+              <span>FTB (HITAM)</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT COLUMN (45% / 5 COLS): STREAMLINED 2-TAB CONTROL WORKSPACE    -->
+      <!-- =================================================================== -->
+      <div class="xl:col-span-5 hud-panel rounded-xl flex flex-col overflow-hidden">
+        
+        <!-- 2 FOCUSED CYBER TABS (STANDBY TAB REMOVED COMPLETELY) -->
+        <div class="grid grid-cols-2 bg-cyber-bg border-b border-cyber-cyan/20 p-1.5 gap-1.5">
+          <button type="button" onclick="switchTab('tab-media')" id="nav-tab-media" class="tab-nav-btn py-2.5 px-3 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition">
+            <span class="ico ico-clapperboard w-4 h-4" aria-hidden="true"></span>
+            <span>1. MEDIA PLAYLIST</span>
+          </button>
+          <button type="button" onclick="switchTab('tab-dsk')" id="nav-tab-dsk" class="tab-nav-btn py-2.5 px-3 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition">
+            <span class="ico ico-radio w-4 h-4" aria-hidden="true"></span>
+            <span>2. TICKER, ALERT &amp; BRANDING</span>
+          </button>
+        </div>
+
+        <!-- TAB PANELS CONTAINER -->
+        <div class="p-3.5 flex-1 overflow-y-auto max-h-[calc(100vh-112px)] space-y-3.5">
+
+          <!-- =============================================================== -->
+          <!-- TAB 1: MEDIA PLAYLIST (LOCAL VIDEO & IMAGE ONLY)                -->
+          <!-- =============================================================== -->
+          <div id="tab-media" class="tab-panel space-y-3">
+            
+            <!-- Hidden visually via sr-file-input (NOT display:none) + bound via <label for> -->
+            <input
+              type="file"
+              id="multi-media-input"
+              accept="video/mp4,video/webm,video/ogg,video/quicktime,image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/*,image/*"
+              multiple
+              class="sr-file-input"
+            />
+
+            <!-- Large Cyber Dropzone + Direct Label Trigger -->
+            <label
+              for="multi-media-input"
+              id="playlist-dropzone"
+              class="block border-2 border-dashed border-cyber-cyan/45 hover:border-cyber-cyan bg-cyber-bg/95 hover:bg-cyber-cyan/10 rounded-xl p-4 text-center transition cursor-pointer group select-none"
+            >
+              <div class="flex flex-col items-center gap-2 pointer-events-none">
+                <div class="w-11 h-11 rounded-lg bg-cyber-cyan/15 border border-cyber-cyan/50 flex items-center justify-center text-cyber-cyan group-hover:scale-105 transition shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+                  <span class="ico ico-folder-plus w-5 h-5" aria-hidden="true"></span>
+                </div>
+                <div class="font-display font-bold text-xs uppercase tracking-wider text-white">
+                  KLIK DI SINI ATAU TARIK &amp; LEPAS FILE VIDEO / GAMBAR LOKAL
+                </div>
+                <div class="text-[11px] font-mono text-slate-400">
+                  MENDUKUNG MULTI-FILE // MP4, WEBM, MOV, JPG, PNG, WEBP, SVG
+                </div>
+                <span class="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded bg-cyber-cyan text-slate-950 font-mono text-[11px] font-extrabold uppercase tracking-wider">
+                  <span class="ico ico-upload w-3.5 h-3.5" aria-hidden="true"></span>
+                  <span>PILIH FILE DARI KOMPUTER</span>
+                </span>
+              </div>
+            </label>
+
+            <!-- Upload Status Banner -->
+            <div id="upload-status-bar" class="hidden px-3 py-2 rounded-lg bg-cyber-surface border border-cyber-cyan/40 font-mono text-[11px] text-cyber-cyan flex items-center justify-between gap-2">
+              <span id="upload-status-text">Memproses file...</span>
+              <span id="upload-status-badge" class="px-1.5 py-0.5 rounded bg-cyber-cyan/20 text-[10px] font-bold">READY</span>
+            </div>
+
+            <!-- Display Mode Bar (CONTAIN / COVER & KEN BURNS) -->
+            <div class="bg-cyber-bg p-2.5 rounded-lg border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] uppercase text-slate-400 font-bold">ASPEK LAYAR:</span>
+                <div class="inline-flex rounded bg-cyber-surface p-0.5 border border-slate-700">
+                  <button type="button" id="btn-fit-contain" onclick="updateState('mediaFit', 'contain')" class="px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase transition">
+                    CONTAIN
+                  </button>
+                  <button type="button" id="btn-fit-cover" onclick="updateState('mediaFit', 'cover')" class="px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase transition">
+                    COVER
+                  </button>
+                </div>
+              </div>
+
+              <label class="inline-flex items-center gap-1.5 cursor-pointer font-mono text-[10px] font-bold uppercase text-cyber-cyan">
+                <input type="checkbox" id="input-ken-burns" onchange="updateState('kenBurns', this.checked)" class="rounded bg-cyber-surface border-slate-600 text-cyber-cyan">
+                <span>KEN BURNS ZOOM</span>
+              </label>
+            </div>
+
+            <!-- Queue Header -->
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="font-mono text-xs font-extrabold uppercase text-cyber-cyan flex items-center gap-1.5">
+                <span class="ico ico-list-video w-4 h-4" aria-hidden="true"></span>
+                <span>ANTREAN MEDIA (<span id="playlist-count-badge">0</span>)</span>
+              </span>
+              <button type="button" onclick="clearPlaylist()" class="font-mono text-[11px] font-bold uppercase text-cyber-magenta hover:underline">
+                KOSONGKAN ANTREAN
+              </button>
+            </div>
+
+            <!-- Playlist Queue List -->
+            <div id="playlist-items-container" class="space-y-2 max-h-[390px] overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- TAB 2: TICKER, FLASH ALERT & INSTANSI BRANDING (DSK)            -->
+          <!-- =============================================================== -->
+          <div id="tab-dsk" class="tab-panel hidden space-y-3.5">
+            
+            <!-- Running Text (Ticker) -->
+            <div class="bg-cyber-bg p-3.5 rounded-xl border border-cyber-cyan/30 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold uppercase text-cyber-cyan flex items-center gap-1.5">
+                  <span class="ico ico-scroll-text w-4 h-4" aria-hidden="true"></span>
+                  <span>RUNNING TEXT (TICKER BAWAH)</span>
+                </span>
+                <button type="button" id="btn-ticker-panel" onclick="toggleBooleanState('showTicker')" class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase transition">
+                  OFF
+                </button>
+              </div>
+
+              <textarea id="input-ticker-text" rows="3" oninput="updateState('tickerText', this.value)" placeholder="Tulis teks berjalan di bagian bawah videotron..." class="w-full bg-cyber-surface border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyber-cyan"></textarea>
+
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-mono text-[11px] text-slate-400">KECEPATAN JALAN (DETIK/PUTARAN):</span>
+                <div class="flex items-center gap-2">
+                  <input type="range" id="input-ticker-speed" min="10" max="60" value="28" oninput="updateState('tickerSpeed', Number(this.value))" class="w-28 accent-cyber-cyan cursor-pointer" />
+                  <span id="label-ticker-speed" class="font-mono text-xs font-bold text-cyber-cyan w-8">28s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flash Alert (Pengumuman Kilat) -->
+            <div class="bg-cyber-bg p-3.5 rounded-xl border border-cyber-magenta/40 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-extrabold uppercase text-cyber-magenta flex items-center gap-1.5">
+                  <span class="ico ico-megaphone w-4 h-4" aria-hidden="true"></span>
+                  <span>PENGUMUMAN KILAT (FLASH ALERT)</span>
+                </span>
+                <button type="button" id="btn-flash-panel" onclick="toggleBooleanState('showFlashBanner')" class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase transition">
+                  OFF
+                </button>
+              </div>
+
+              <div>
+                <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1">JUDUL ALERT</label>
+                <input type="text" id="input-flash-title" oninput="updateState('flashTitle', this.value)" placeholder="Contoh: PENGUMUMAN PANITIA / INFO PARKIR" class="w-full bg-cyber-surface border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-cyber-amber focus:outline-none focus:border-cyber-magenta" />
+              </div>
+
+              <div>
+                <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1">PESAN SINGKAT</label>
+                <textarea id="input-flash-text" rows="2" oninput="updateState('flashText', this.value)" placeholder="Tulis pesan pengumuman mendadak..." class="w-full bg-cyber-surface border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyber-magenta"></textarea>
+              </div>
+            </div>
+
+            <!-- Instansi Branding & Local Logo Bug -->
+            <div class="bg-cyber-bg p-3.5 rounded-xl border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="font-mono text-xs font-extrabold uppercase text-white flex items-center gap-1.5">
+                  <span class="ico ico-shield w-4 h-4 text-cyber-cyan" aria-hidden="true"></span>
+                  <span>IDENTITAS &amp; LOGO BUG INSTANSI</span>
+                </span>
+              </div>
+
+              <div>
+                <label class="block font-mono text-[10px] uppercase text-slate-400 mb-1">NAMA INSTANSI (LOGO BUG &amp; HUD)</label>
+                <input type="text" id="input-org-name" oninput="updateState('orgName', this.value)" class="w-full bg-cyber-surface border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyber-cyan" />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2.5">
+                  <div id="logo-preview-thumb" class="w-10 h-10 rounded-lg bg-cyber-surface border border-cyber-cyan/30 flex items-center justify-center overflow-hidden shrink-0">
+                    <span class="ico ico-shield w-5 h-5 text-cyber-cyan" aria-hidden="true"></span>
+                  </div>
+                  <div>
+                    <div class="font-mono text-xs font-bold text-white">LOGO INSTANSI (FILE LOKAL)</div>
+                    <div class="text-[10px] text-slate-400">PNG Transparan / JPG / SVG</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="file" id="local-logo-input" accept="image/*" class="sr-file-input" />
+                  <label for="local-logo-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-cyber-cyan/15 hover:bg-cyber-cyan/25 border border-cyber-cyan/40 text-cyber-cyan font-mono text-[11px] font-bold uppercase select-none">
+                    UPLOAD
+                  </label>
+                  <button type="button" onclick="clearCustomLogo()" class="px-2.5 py-1.5 rounded-lg bg-cyber-surface hover:bg-cyber-elevated text-slate-300 font-mono text-[11px] font-bold uppercase">
+                    DEFAULT
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: CLEAN 100VW x 100VH VIDEOTRON OUTPUT WINDOW (WITH AUDIO)      -->
+  <!-- ===================================================================== -->
+  <div id="output-window-app" onclick="handleOutputWindowClick()" title="Klik untuk Fullscreen & Aktifkan Audio Output" class="hidden w-screen h-screen bg-black relative flex items-center justify-center overflow-hidden cursor-pointer">
+    <div id="videotron-output-mount" class="w-full h-full relative overflow-hidden"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CYBER BROADCAST & ANTI-RESTART MEDIA ENGINE                -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'bkd_kalsel_cyber_broadcast_v8_manual_play';
+
+    // -----------------------------------------------------------------------
+    // 0. OFFLINE INDEXEDDB MEDIA & STATE PERSISTENCE (SURVIVES RELOAD OFFLINE)
+    // -----------------------------------------------------------------------
+    const IDB_NAME = 'bkd_kalsel_offline_media_db_v1';
+    const IDB_STORE = 'blobs';
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveBlobToIDB(key, blob) {
+      if (!key || !blob) return;
+      const db = await openMediaDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(blob, key);
+      } catch (_) {}
+    }
+
+    async function removeBlobFromIDB(key) {
+      if (!key) return;
+      const db = await openMediaDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+      } catch (_) {}
+    }
+
+    async function clearBlobsFromIDB() {
+      const db = await openMediaDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+      } catch (_) {}
+    }
+
+    async function loadAllBlobsFromIDB() {
+      const db = await openMediaDB();
+      if (!db) return new Map();
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const keysReq = store.getAllKeys();
+          const valsReq = store.getAll();
+          valsReq.onsuccess = () => {
+            const map = new Map();
+            const keys = keysReq.result || [];
+            const vals = valsReq.result || [];
+            for (let i = 0; i < keys.length; i++) {
+              map.set(keys[i], vals[i]);
+            }
+            resolve(map);
+          };
+          valsReq.onerror = () => resolve(new Map());
+        } catch (_) {
+          resolve(new Map());
+        }
+      });
+    }
+
+    const CHANNEL_NAME = 'bkd_kalsel_cyber_broadcast_ch8_manual_play';
+    const isOutputMode = new URLSearchParams(window.location.search).get('mode') === 'output';
+
+    /**
+     * Global In-Memory Media Blob Store
+     * Maps mediaId -> { file: File|Blob, url: string, thumbBlob?: Blob|null, thumbUrl?: string|null }
+     */
+    window.__mediaStore = window.__mediaStore || new Map();
+
+    const DEFAULT_STATE = {
+      orgName: 'BKD PROVINSI KALIMANTAN SELATAN',
+      customLogoMediaId: null,
+      programPlaylistIndex: 0,
+      transition: 'fade',
+      transitionNonce: 0,
+      showBugLogo: false,
+      showTicker: false,
+      tickerText: 'SELAMAT DATANG DI BADAN KEPEGAWAIAN DAERAH PROVINSI KALIMANTAN SELATAN  •  BERAKHLAK — BANGGA MELAYANI BANGSA  •  HARAP MENJAGA KETERTIBAN SELAMA KEGIATAN BERLANGSUNG',
+      tickerSpeed: 28,
+      showFlashBanner: false,
+      flashTitle: 'PENGUMUMAN PENTING',
+      flashText: 'Dimohon kepada seluruh peserta rapat untuk mengisi daftar hadir melalui meja registrasi.',
+      ftb: false,
+      freeze: false,
+      playlist: [],
+      playlistPlaying: false,
+      playlistAutoAdvance: false,
+      playlistLoop: true,
+      playlistMuted: false,
+      playlistVolume: 1,
+      mediaFit: 'contain',
+      kenBurns: false,
+      playlistItemNonce: 0
+    };
+
+    let state = loadInitialState();
+    let frozenProgramState = null;
+    let outputWinRef = null;
+    let lastOutputHeartbeat = 0;
+    let imageTimerInterval = null;
+    let imageElapsedSec = 0;
+
+    let bc = null;
+    try {
+      bc = new BroadcastChannel(CHANNEL_NAME);
+    } catch (e) {
+      console.warn('BroadcastChannel tidak didukung, menggunakan fallback window.opener:', e);
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. PERSISTENCE (SAFE FROM QuotaExceededError) & CROSS-WINDOW BLOB SYNC
+    // -----------------------------------------------------------------------
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const cleanPlaylist = Array.isArray(parsed.playlist)
+            ? parsed.playlist.filter(item => item && window.__mediaStore.has(item.mediaId))
+            : [];
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            customLogoMediaId: window.__mediaStore.has(parsed.customLogoMediaId) ? parsed.customLogoMediaId : null,
+            playlist: cleanPlaylist,
+            programPlaylistIndex: 0,
+            playlistPlaying: false,
+            showBugLogo: typeof parsed.showBugLogo === 'boolean' ? parsed.showBugLogo : false,
+            showTicker: typeof parsed.showTicker === 'boolean' ? parsed.showTicker : false,
+            playlistAutoAdvance: typeof parsed.playlistAutoAdvance === 'boolean' ? parsed.playlistAutoAdvance : false,
+            kenBurns: typeof parsed.kenBurns === 'boolean' ? parsed.kenBurns : false
+          };
+        }
+      } catch (e) {
+        console.warn('Gagal membaca localStorage, menggunakan default state:', e);
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveAndBroadcast() {
+      try {
+        const serializableState = {
+          orgName: state.orgName,
+          customLogoMediaId: state.customLogoMediaId,
+          playlist: Array.isArray(state.playlist) ? state.playlist.map(item => ({
+            id: item.id,
+            mediaId: item.mediaId,
+            title: item.title,
+            type: item.type,
+            durationSec: item.durationSec
+          })) : [],
+          transition: state.transition,
+          showBugLogo: state.showBugLogo,
+          showTicker: state.showTicker,
+          tickerText: state.tickerText,
+          tickerSpeed: state.tickerSpeed,
+          showFlashBanner: state.showFlashBanner,
+          flashTitle: state.flashTitle,
+          flashText: state.flashText,
+          playlistAutoAdvance: state.playlistAutoAdvance,
+          playlistLoop: state.playlistLoop,
+          playlistMuted: state.playlistMuted,
+          playlistVolume: state.playlistVolume,
+          mediaFit: state.mediaFit,
+          kenBurns: state.kenBurns
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializableState));
+      } catch (err) {
+        console.warn('localStorage write skipped safely:', err.name);
+      }
+
+      if (bc) {
+        try {
+          bc.postMessage({ type: 'STATE_UPDATE', state });
+        } catch (err) {
+          console.warn('BroadcastChannel postMessage error:', err);
+        }
+      }
+    }
+
+    function registerMediaBlob(mediaId, fileOrBlob, thumbBlob = null) {
+      const url = URL.createObjectURL(fileOrBlob);
+      const thumbUrl = thumbBlob
+        ? URL.createObjectURL(thumbBlob)
+        : ((fileOrBlob.type || '').startsWith('image/') ? url : null);
+      window.__mediaStore.set(mediaId, {
+        file: fileOrBlob,
+        url,
+        thumbBlob: thumbBlob || null,
+        thumbUrl
+      });
+      if (!isOutputMode && fileOrBlob instanceof Blob) {
+        saveBlobToIDB(mediaId, fileOrBlob);
+      }
+
+      if (!isOutputMode && bc) {
+        try {
+          bc.postMessage({
+            type: 'MEDIA_BLOB_TRANSFER',
+            mediaId,
+            file: fileOrBlob,
+            thumbBlob: thumbBlob || null
+          });
+        } catch (err) {
+          console.warn('Blob broadcast fallback to window.opener:', err);
+        }
+      }
+      return { url, thumbUrl };
+    }
+
+    function setMediaThumbnail(mediaId, thumbBlob) {
+      if (!mediaId || !thumbBlob || !window.__mediaStore.has(mediaId)) return null;
+      const entry = window.__mediaStore.get(mediaId);
+      if (entry.thumbUrl && entry.thumbUrl !== entry.url) {
+        try { URL.revokeObjectURL(entry.thumbUrl); } catch (_) {}
+      }
+      const thumbUrl = URL.createObjectURL(thumbBlob);
+      entry.thumbBlob = thumbBlob;
+      entry.thumbUrl = thumbUrl;
+      return thumbUrl;
+    }
+
+    function getMediaUrl(mediaId) {
+      if (!mediaId) return '';
+      if (window.__mediaStore.has(mediaId)) {
+        return window.__mediaStore.get(mediaId).url;
+      }
+      if (isOutputMode && window.opener && !window.opener.closed && window.opener.__mediaStore) {
+        const entry = window.opener.__mediaStore.get(mediaId);
+        if (entry && entry.file) {
+          const url = URL.createObjectURL(entry.file);
+          const thumbUrl = entry.thumbBlob
+            ? URL.createObjectURL(entry.thumbBlob)
+            : ((entry.file.type || '').startsWith('image/') ? url : null);
+          window.__mediaStore.set(mediaId, {
+            file: entry.file,
+            url,
+            thumbBlob: entry.thumbBlob || null,
+            thumbUrl
+          });
+          return url;
+        }
+      }
+      return '';
+    }
+
+    function getMediaThumbUrl(mediaId) {
+      if (!mediaId) return '';
+      if (window.__mediaStore.has(mediaId)) {
+        const entry = window.__mediaStore.get(mediaId);
+        if (entry.thumbUrl) return entry.thumbUrl;
+        if (entry.thumbBlob) {
+          entry.thumbUrl = URL.createObjectURL(entry.thumbBlob);
+          return entry.thumbUrl;
+        }
+        if (entry.file && (entry.file.type || '').startsWith('image/')) {
+          return entry.url || '';
+        }
+        return '';
+      }
+      if (isOutputMode && window.opener && !window.opener.closed && window.opener.__mediaStore) {
+        const entry = window.opener.__mediaStore.get(mediaId);
+        if (entry && entry.file) {
+          const url = URL.createObjectURL(entry.file);
+          const thumbUrl = entry.thumbBlob
+            ? URL.createObjectURL(entry.thumbBlob)
+            : ((entry.file.type || '').startsWith('image/') ? url : null);
+          window.__mediaStore.set(mediaId, {
+            file: entry.file,
+            url,
+            thumbBlob: entry.thumbBlob || null,
+            thumbUrl
+          });
+          return thumbUrl || '';
+        }
+      }
+      return '';
+    }
+
+    function syncAllBlobsToOutput() {
+      if (isOutputMode || !bc) return;
+      window.__mediaStore.forEach((entry, mediaId) => {
+        try {
+          bc.postMessage({
+            type: 'MEDIA_BLOB_TRANSFER',
+            mediaId,
+            file: entry.file,
+            thumbBlob: entry.thumbBlob || null
+          });
+        } catch (e) {}
+      });
+    }
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg) return;
+
+        if (isOutputMode) {
+          if (msg.type === 'MEDIA_BLOB_TRANSFER' && msg.mediaId && msg.file) {
+            if (!window.__mediaStore.has(msg.mediaId)) {
+              const url = URL.createObjectURL(msg.file);
+              const thumbUrl = msg.thumbBlob
+                ? URL.createObjectURL(msg.thumbBlob)
+                : ((msg.file.type || '').startsWith('image/') ? url : null);
+              window.__mediaStore.set(msg.mediaId, {
+                file: msg.file,
+                url,
+                thumbBlob: msg.thumbBlob || null,
+                thumbUrl
+              });
+              renderOutputStage(true);
+            } else if (msg.thumbBlob) {
+              setMediaThumbnail(msg.mediaId, msg.thumbBlob);
+            }
+          } else if (msg.type === 'STATE_UPDATE' && msg.state) {
+            const prevNonce = state.transitionNonce;
+            const prevItemNonce = state.playlistItemNonce;
+            state = msg.state;
+            renderOutputStage(
+              state.transitionNonce !== prevNonce || state.playlistItemNonce !== prevItemNonce
+            );
+          } else if (msg.type === 'TRANSPORT_CMD') {
+            handleRemoteTransportCommand(msg);
+          } else if (msg.type === 'PING_OUTPUT') {
+            bc.postMessage({ type: 'OUTPUT_PONG' });
+            bc.postMessage({ type: 'REQUEST_ALL_BLOBS' });
+          }
+        } else {
+          if (msg.type === 'OUTPUT_PONG') {
+            lastOutputHeartbeat = Date.now();
+            updateSyncStatusUI();
+          } else if (msg.type === 'REQUEST_ALL_BLOBS') {
+            syncAllBlobsToOutput();
+            saveAndBroadcast();
+          } else if (msg.type === 'PLAYLIST_ITEM_ENDED') {
+            handlePlaylistItemEnded();
+          }
+        }
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. INITIALIZATION & EXPLICIT FILE INPUT / DRAG-DROP BINDING
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      if (isOutputMode) {
+        document.body.classList.add('output-mode');
+        document.getElementById('control-deck-app').classList.add('hidden');
+        document.getElementById('output-window-app').classList.remove('hidden');
+
+        if (window.opener && !window.opener.closed && window.opener.__mediaStore) {
+          window.opener.__mediaStore.forEach((entry, mediaId) => {
+            if (entry && entry.file && !window.__mediaStore.has(mediaId)) {
+              const url = URL.createObjectURL(entry.file);
+              const thumbUrl = entry.thumbBlob
+                ? URL.createObjectURL(entry.thumbBlob)
+                : ((entry.file.type || '').startsWith('image/') ? url : null);
+              window.__mediaStore.set(mediaId, {
+                file: entry.file,
+                url,
+                thumbBlob: entry.thumbBlob || null,
+                thumbUrl
+              });
+            }
+          });
+        }
+
+        renderOutputStage(false);
+
+        if (bc) {
+          bc.postMessage({ type: 'OUTPUT_PONG' });
+          bc.postMessage({ type: 'REQUEST_ALL_BLOBS' });
+          setInterval(() => bc.postMessage({ type: 'OUTPUT_PONG' }), 2000);
+        }
+      } else {
+        bindAllFileInputsAndDropzones();
+        bindKeyboardShortcuts();
+        populateFormInputsFromState();
+        switchTab('tab-media');
+        renderControlDeck();
+        startImageAutoAdvanceLoop();
+
+        // Restore offline blobs & playlist items from IndexedDB if available
+        loadAllBlobsFromIDB().then(async (blobMap) => {
+          if (!blobMap || blobMap.size === 0) return;
+          let restoredAny = false;
+          for (const [mId, blob] of blobMap.entries()) {
+            if (!window.__mediaStore.has(mId) && blob) {
+              const url = URL.createObjectURL(blob);
+              const thumbUrl = (blob.type || '').startsWith('image/') ? url : null;
+              window.__mediaStore.set(mId, {
+                file: blob,
+                url,
+                thumbBlob: null,
+                thumbUrl
+              });
+              restoredAny = true;
+            }
+          }
+
+          let parsedSaved = null;
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              parsedSaved = JSON.parse(raw);
+              if (Array.isArray(parsedSaved.playlist) && parsedSaved.playlist.length > 0) {
+                const validItems = parsedSaved.playlist.filter(it => it && window.__mediaStore.has(it.mediaId));
+                if (validItems.length > 0) {
+                  state.playlist = validItems;
+                  state.programPlaylistIndex = 0;
+                  state.playlistPlaying = false;
+                  restoredAny = true;
+                }
+              }
+              if (parsedSaved.customLogoMediaId && window.__mediaStore.has(parsedSaved.customLogoMediaId)) {
+                state.customLogoMediaId = parsedSaved.customLogoMediaId;
+                restoredAny = true;
+              }
+            }
+          } catch (_) {}
+
+          if (restoredAny) {
+            renderControlDeck(true);
+            syncAllBlobsToOutput();
+            saveAndBroadcast();
+
+            // Regenerate thumbnails for persisted videos offline
+            for (let i = 0; i < state.playlist.length; i++) {
+              const item = state.playlist[i];
+              if (item && item.type === 'video' && !getMediaThumbUrl(item.mediaId)) {
+                const vidUrl = getMediaUrl(item.mediaId);
+                if (vidUrl) {
+                  const meta = await extractVideoMetadata(vidUrl);
+                  if (meta.thumbBlob) {
+                    setMediaThumbnail(item.mediaId, meta.thumbBlob);
+                  }
+                  if (meta.durationSec && (!item.durationSec || item.durationSec === 15)) {
+                    item.durationSec = meta.durationSec;
+                  }
+                }
+              }
+            }
+            renderPlaylistUI();
+            syncAllBlobsToOutput();
+          }
+        });
+
+        if (bc) {
+          bc.postMessage({ type: 'PING_OUTPUT' });
+          setInterval(() => {
+            bc.postMessage({ type: 'PING_OUTPUT' });
+            updateSyncStatusUI();
+          }, 2500);
+        }
+      }
+    });
+
+    function bindKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (isOutputMode) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlaylistPlayPause();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          prevPlaylistItem();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          nextPlaylistItem();
+        }
+      });
+    }
+
+    function bindAllFileInputsAndDropzones() {
+      const multiInput = document.getElementById('multi-media-input');
+      if (multiInput) {
+        multiInput.addEventListener('change', async (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            await handleMultiMediaFiles(files);
+          }
+          e.target.value = '';
+        });
+      }
+
+      const dropzone = document.getElementById('playlist-dropzone');
+      const tabMedia = document.getElementById('tab-media');
+      [dropzone, tabMedia].forEach((zone) => {
+        if (!zone) return;
+        zone.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropzone) dropzone.classList.add('border-cyber-cyan', 'bg-cyber-cyan/15');
+        });
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+          if (dropzone) dropzone.classList.add('border-cyber-cyan', 'bg-cyber-cyan/15');
+        });
+        zone.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropzone && !dropzone.contains(e.relatedTarget)) {
+            dropzone.classList.remove('border-cyber-cyan', 'bg-cyber-cyan/15');
+          }
+        });
+        zone.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (dropzone) dropzone.classList.remove('border-cyber-cyan', 'bg-cyber-cyan/15');
+          const files = e.dataTransfer ? e.dataTransfer.files : null;
+          if (files && files.length > 0) {
+            await handleMultiMediaFiles(files);
+          }
+        });
+      });
+
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => e.preventDefault());
+
+      const logoInput = document.getElementById('local-logo-input');
+      if (logoInput) {
+        logoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleLogoFile(file);
+          e.target.value = '';
+        });
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-cyber-panel/95 border-cyber-cyan text-cyan-100 shadow-[0_0_15px_rgba(0,240,255,0.25)]',
+        live: 'bg-cyber-magenta/95 border-rose-300 text-white shadow-[0_0_20px_rgba(255,42,95,0.45)]',
+        warn: 'bg-amber-950/95 border-cyber-amber text-amber-100',
+        success: 'bg-emerald-950/95 border-cyber-green text-emerald-100 shadow-[0_0_15px_rgba(16,185,129,0.25)]'
+      };
+      toast.className = `px-3.5 py-2.5 rounded-lg border font-mono text-xs font-bold shadow-2xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function setUploadStatus(text, badge = 'OK', visible = true) {
+      const bar = document.getElementById('upload-status-bar');
+      const textEl = document.getElementById('upload-status-text');
+      const badgeEl = document.getElementById('upload-status-badge');
+      if (!bar || !textEl || !badgeEl) return;
+      if (!visible) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      textEl.textContent = text;
+      badgeEl.textContent = badge;
+    }
+
+    function openVideotronWindow() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'output');
+      outputWinRef = window.open(url.toString(), 'BKD_KALSEL_VIDEOTRON_OUTPUT', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+      if (!outputWinRef) {
+        showToast('Pop-up diblokir browser! Izinkan pop-up untuk membuka Layar Videotron.', 'warn');
+        return;
+      }
+      showToast('Layar Output Videotron dibuka! Audio hanya aktif di jendela Output.', 'success');
+      setTimeout(() => {
+        syncAllBlobsToOutput();
+        saveAndBroadcast();
+      }, 600);
+    }
+
+    function handleOutputWindowClick() {
+      document.querySelectorAll('video[data-role="playlist-video"]').forEach(vid => {
+        vid.muted = Boolean(state.playlistMuted || state.ftb);
+        vid.volume = state.playlistVolume;
+        if (state.playlistPlaying && !state.freeze) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function updateSyncStatusUI() {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+      const isAlive = (Date.now() - lastOutputHeartbeat) < 5500 || (outputWinRef && !outputWinRef.closed);
+      if (isAlive) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-cyber-green shadow-[0_0_8px_#10b981]';
+        label.textContent = 'OUTPUT ONLINE';
+        label.className = 'text-[11px] font-mono font-bold uppercase tracking-wider text-cyber-green';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'WAITING OUTPUT';
+        label.className = 'text-[11px] font-mono font-bold uppercase tracking-wider text-amber-300';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TAB NAVIGATION & STATE UPDATERS
+    // -----------------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+        btn.className = 'tab-nav-btn py-2.5 px-3 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition text-slate-400 hover:text-white hover:bg-cyber-surface';
+      });
+      const activeBtn = document.getElementById('nav-' + tabId);
+      if (activeBtn) {
+        activeBtn.className = 'tab-nav-btn py-2.5 px-3 rounded-lg font-mono text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/50 shadow-[0_0_12px_rgba(0,240,255,0.18)]';
+      }
+    }
+
+    function updateState(key, value) {
+      state[key] = value;
+      if (key === 'tickerSpeed') {
+        const lbl = document.getElementById('label-ticker-speed');
+        if (lbl) lbl.textContent = `${value}s`;
+      }
+      saveAndBroadcast();
+      renderControlDeck();
+    }
+
+    function toggleBooleanState(key) {
+      state[key] = !state[key];
+      if (key === 'freeze') {
+        if (state.freeze) {
+          frozenProgramState = JSON.parse(JSON.stringify(state));
+          showToast('PROGRAM FROZEN — Tampilan layar dikunci', 'warn');
+        } else {
+          frozenProgramState = null;
+          showToast('FREEZE RELEASED — Kembali real-time', 'info');
+        }
+      }
+      if (key === 'ftb' && state.ftb) {
+        showToast('FADE TO BLACK (FTB) AKTIF', 'warn');
+      }
+      saveAndBroadcast();
+      renderControlDeck();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. ROBUST LOCAL FILE UPLOAD HANDLERS (PLAYLIST & LOGO)
+    // -----------------------------------------------------------------------
+    function detectMediaKind(file) {
+      const mime = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+      if (mime.startsWith('video/') || /\.(mp4|webm|ogg|mov|mkv|avi)$/i.test(name)) {
+        return 'video';
+      }
+      if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|svg|bmp)$/i.test(name)) {
+        return 'image';
+      }
+      return null;
+    }
+
+    async function handleMultiMediaFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      setUploadStatus(`Memproses ${files.length} file lokal...`, 'LOADING', true);
+
+      let addedCount = 0;
+      let skippedCount = 0;
+      const wasEmpty = state.playlist.length === 0;
+
+      for (const file of files) {
+        const kind = detectMediaKind(file);
+        if (!kind) {
+          skippedCount++;
+          continue;
+        }
+
+        const mediaId = 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+
+        if (kind === 'video') {
+          registerMediaBlob(mediaId, file, null);
+          const meta = await extractVideoMetadata(getMediaUrl(mediaId));
+          if (meta.thumbBlob) {
+            setMediaThumbnail(mediaId, meta.thumbBlob);
+          }
+          state.playlist.push({
+            id: mediaId,
+            mediaId,
+            title: cleanTitle,
+            type: 'video',
+            durationSec: meta.durationSec || 15
+          });
+          addedCount++;
+        } else if (kind === 'image') {
+          registerMediaBlob(mediaId, file, null);
+          state.playlist.push({
+            id: mediaId,
+            mediaId,
+            title: cleanTitle,
+            type: 'image',
+            durationSec: 10
+          });
+          addedCount++;
+        }
+      }
+
+      if (addedCount > 0) {
+        if (wasEmpty) {
+          state.programPlaylistIndex = 0;
+          state.playlistPlaying = false;
+          imageElapsedSec = 0;
+        }
+        state.playlistItemNonce = (state.playlistItemNonce || 0) + 1;
+
+        saveAndBroadcast();
+        renderControlDeck(true);
+        syncAllBlobsToOutput();
+
+        const summaryMsg = `Berhasil menambahkan ${addedCount} media (tekan PLAY untuk memulai)` + (skippedCount > 0 ? ` (${skippedCount} format dilewati)` : '');
+        setUploadStatus(summaryMsg, `+${addedCount} FILE`, true);
+        showToast(summaryMsg, 'success');
+      } else {
+        const errMsg = 'Format file tidak didukung. Gunakan MP4, WEBM, JPG, PNG, atau WEBP.';
+        setUploadStatus(errMsg, 'ERROR', true);
+        showToast(errMsg, 'warn');
+      }
+    }
+
+    function captureFrameFromVideoElement(videoEl) {
+      try {
+        if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return null;
+        const canvas = document.createElement('canvas');
+        canvas.width = 240;
+        canvas.height = 135;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        ctx.fillStyle = '#05080f';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const vidRatio = videoEl.videoWidth / videoEl.videoHeight;
+        const boxRatio = canvas.width / canvas.height;
+        let drawW = canvas.width;
+        let drawH = canvas.height;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (vidRatio > boxRatio) {
+          drawH = canvas.width / vidRatio;
+          offsetY = (canvas.height - drawH) / 2;
+        } else {
+          drawW = canvas.height * vidRatio;
+          offsetX = (canvas.width - drawW) / 2;
+        }
+
+        ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob || null), 'image/jpeg', 0.78);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function extractVideoMetadata(blobUrl) {
+      return new Promise((resolve) => {
+        if (!blobUrl) return resolve({ durationSec: 15, thumbBlob: null });
+
+        const tempVideo = document.createElement('video');
+        tempVideo.preload = 'auto';
+        tempVideo.muted = true;
+        tempVideo.playsInline = true;
+        tempVideo.src = blobUrl;
+
+        let settled = false;
+        const finish = (durationSec, thumbBlob) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          tempVideo.onloadedmetadata = null;
+          tempVideo.onloadeddata = null;
+          tempVideo.onseeked = null;
+          tempVideo.onerror = null;
+          tempVideo.removeAttribute('src');
+          tempVideo.load();
+          resolve({ durationSec: durationSec || 15, thumbBlob: thumbBlob || null });
+        };
+
+        const getDur = () => (isFinite(tempVideo.duration) && tempVideo.duration > 0 ? Math.round(tempVideo.duration) : 15);
+
+        const timer = setTimeout(async () => {
+          const fallbackBlob = await captureFrameFromVideoElement(tempVideo);
+          finish(getDur(), fallbackBlob);
+        }, 4000);
+
+        tempVideo.onloadeddata = async () => {
+          const dur = getDur();
+          try {
+            const targetTime = dur > 1 ? Math.min(1.0, Math.max(0.15, dur * 0.08)) : 0.05;
+            if (Math.abs(tempVideo.currentTime - targetTime) > 0.05) {
+              tempVideo.currentTime = targetTime;
+              return;
+            }
+          } catch (_) {}
+          const blob = await captureFrameFromVideoElement(tempVideo);
+          if (blob) finish(dur, blob);
+        };
+
+        tempVideo.onseeked = async () => {
+          const dur = getDur();
+          const blob = await captureFrameFromVideoElement(tempVideo);
+          finish(dur, blob);
+        };
+
+        tempVideo.onerror = () => {
+          finish(15, null);
+        };
+      });
+    }
+
+    function handleLogoFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar logo (PNG/SVG/JPG).', 'warn');
+        return;
+      }
+      const mediaId = 'logo_' + Date.now();
+      registerMediaBlob(mediaId, file, null);
+      state.customLogoMediaId = mediaId;
+
+      saveAndBroadcast();
+      renderControlDeck();
+      showToast('Logo instansi lokal berhasil diperbarui!', 'success');
+    }
+
+    function clearCustomLogo() {
+      state.customLogoMediaId = null;
+      saveAndBroadcast();
+      renderControlDeck();
+      showToast('Menggunakan logo emblem BKD Kalsel bawaan.', 'info');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. PLAYLIST QUEUE MANAGEMENT & MANUAL PLAYBACK CONTROLS
+    // -----------------------------------------------------------------------
+    function selectPlaylistIndex(idx) {
+      if (idx < 0 || idx >= state.playlist.length) return;
+      state.programPlaylistIndex = idx;
+      state.playlistPlaying = false;
+      state.playlistItemNonce = (state.playlistItemNonce || 0) + 1;
+      state.transitionNonce = (state.transitionNonce || 0) + 1;
+      imageElapsedSec = 0;
+
+      if (state.freeze) {
+        state.freeze = false;
+        frozenProgramState = null;
+      }
+
+      saveAndBroadcast();
+      renderControlDeck(true);
+      syncAllPlaylistVideos();
+    }
+
+    function nextPlaylistItem() {
+      if (!state.playlist.length) return;
+      const baseIdx = state.programPlaylistIndex;
+      let nextIdx = baseIdx + 1;
+      if (nextIdx >= state.playlist.length) {
+        if (state.playlistLoop) {
+          nextIdx = 0;
+        } else {
+          state.playlistPlaying = false;
+          saveAndBroadcast();
+          renderControlDeck();
+          return;
+        }
+      }
+      state.programPlaylistIndex = nextIdx;
+      state.playlistItemNonce = (state.playlistItemNonce || 0) + 1;
+      state.transitionNonce = (state.transitionNonce || 0) + 1;
+      imageElapsedSec = 0;
+      if (state.freeze) {
+        state.freeze = false;
+        frozenProgramState = null;
+      }
+      saveAndBroadcast();
+      renderControlDeck(true);
+      syncAllPlaylistVideos();
+    }
+
+    function prevPlaylistItem() {
+      if (!state.playlist.length) return;
+      const baseIdx = state.programPlaylistIndex;
+      let prevIdx = baseIdx - 1;
+      if (prevIdx < 0) prevIdx = state.playlistLoop ? state.playlist.length - 1 : 0;
+      state.programPlaylistIndex = prevIdx;
+      state.playlistItemNonce = (state.playlistItemNonce || 0) + 1;
+      state.transitionNonce = (state.transitionNonce || 0) + 1;
+      imageElapsedSec = 0;
+      if (state.freeze) {
+        state.freeze = false;
+        frozenProgramState = null;
+      }
+      saveAndBroadcast();
+      renderControlDeck(true);
+      syncAllPlaylistVideos();
+    }
+
+    function handlePlaylistItemEnded() {
+      if (!state.playlistAutoAdvance) {
+        const activeItem = state.playlist[state.programPlaylistIndex];
+        if (activeItem && activeItem.type === 'video') {
+          state.playlistPlaying = false;
+          saveAndBroadcast();
+          renderControlDeck();
+        }
+        return;
+      }
+      nextPlaylistItem();
+    }
+
+    function togglePlaylistPlayPause() {
+      if (!state.playlist.length) return;
+      state.playlistPlaying = !state.playlistPlaying;
+      saveAndBroadcast();
+      syncAllPlaylistVideos();
+      renderControlDeck();
+    }
+
+    function togglePlaylistAutoAdvance() {
+      state.playlistAutoAdvance = !state.playlistAutoAdvance;
+      saveAndBroadcast();
+      renderControlDeck();
+    }
+
+    function togglePlaylistLoop() {
+      state.playlistLoop = !state.playlistLoop;
+      saveAndBroadcast();
+      renderControlDeck();
+    }
+
+    function togglePlaylistMute() {
+      state.playlistMuted = !state.playlistMuted;
+      saveAndBroadcast();
+      syncAllPlaylistVideos();
+      renderControlDeck();
+    }
+
+    function setPlaylistVolume(val) {
+      state.playlistVolume = val;
+      if (val > 0 && state.playlistMuted) state.playlistMuted = false;
+      saveAndBroadcast();
+      syncAllPlaylistVideos();
+    }
+
+    function movePlaylistItem(index, dir) {
+      const targetIdx = index + dir;
+      if (targetIdx < 0 || targetIdx >= state.playlist.length) return;
+      const pgmId = state.playlist[state.programPlaylistIndex]?.id;
+
+      const copy = [...state.playlist];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(targetIdx, 0, moved);
+      state.playlist = copy;
+
+      if (pgmId) {
+        const newPgm = state.playlist.findIndex(item => item.id === pgmId);
+        if (newPgm !== -1) state.programPlaylistIndex = newPgm;
+      }
+
+      saveAndBroadcast();
+      renderControlDeck();
+    }
+
+    function removePlaylistItem(index) {
+      const removed = state.playlist[index];
+      if (removed && removed.mediaId) {
+        removeBlobFromIDB(removed.mediaId);
+        if (window.__mediaStore.has(removed.mediaId)) {
+          const entry = window.__mediaStore.get(removed.mediaId);
+          if (entry.url) URL.revokeObjectURL(entry.url);
+          if (entry.thumbUrl && entry.thumbUrl !== entry.url) URL.revokeObjectURL(entry.thumbUrl);
+          window.__mediaStore.delete(removed.mediaId);
+        }
+      }
+      state.playlist.splice(index, 1);
+      if (state.programPlaylistIndex >= state.playlist.length) {
+        state.programPlaylistIndex = Math.max(0, state.playlist.length - 1);
+      }
+      if (!state.playlist.length) {
+        state.playlistPlaying = false;
+      }
+      imageElapsedSec = 0;
+      saveAndBroadcast();
+      renderControlDeck(true);
+    }
+
+    function clearPlaylist() {
+      clearBlobsFromIDB();
+      state.playlist.forEach(item => {
+        if (item.mediaId && window.__mediaStore.has(item.mediaId)) {
+          const entry = window.__mediaStore.get(item.mediaId);
+          if (entry.url) URL.revokeObjectURL(entry.url);
+          if (entry.thumbUrl && entry.thumbUrl !== entry.url) URL.revokeObjectURL(entry.thumbUrl);
+          window.__mediaStore.delete(item.mediaId);
+        }
+      });
+      state.playlist = [];
+      state.programPlaylistIndex = 0;
+      state.playlistPlaying = false;
+      imageElapsedSec = 0;
+      setUploadStatus('', 'READY', false);
+      saveAndBroadcast();
+      renderControlDeck(true);
+      showToast('Antrean playlist dikosongkan.', 'info');
+    }
+
+    function updatePlaylistItemField(index, field, value) {
+      if (!state.playlist[index]) return;
+      state.playlist[index][field] = value;
+      saveAndBroadcast();
+      if (index === state.programPlaylistIndex) {
+        renderControlDeck();
+      }
+    }
+
+    function syncAllPlaylistVideos() {
+      document.querySelectorAll('video[data-role="playlist-video"]').forEach(vid => {
+        const shouldPlay = Boolean(state.playlistPlaying && !state.freeze);
+
+        if (!isOutputMode) {
+          if (!vid.muted) vid.muted = true;
+          if (vid.volume !== 0) vid.volume = 0;
+        } else {
+          const targetMute = Boolean(state.playlistMuted || state.ftb);
+          if (vid.muted !== targetMute) vid.muted = targetMute;
+          if (Math.abs(vid.volume - state.playlistVolume) > 0.01) {
+            vid.volume = state.playlistVolume;
+          }
+        }
+
+        if (shouldPlay && vid.paused) {
+          vid.play().catch(() => {});
+        } else if (!shouldPlay && !vid.paused) {
+          vid.pause();
+        }
+      });
+
+      if (bc && !isOutputMode) {
+        bc.postMessage({
+          type: 'TRANSPORT_CMD',
+          playing: state.playlistPlaying && !state.freeze,
+          muted: Boolean(state.playlistMuted || state.ftb),
+          volume: state.playlistVolume
+        });
+      }
+    }
+
+    function handleRemoteTransportCommand(cmd) {
+      if (!isOutputMode) return;
+      document.querySelectorAll('video[data-role="playlist-video"]').forEach(vid => {
+        if (typeof cmd.seekRatio === 'number' && isFinite(vid.duration) && vid.duration > 0) {
+          const targetTime = cmd.seekRatio * vid.duration;
+          if (Math.abs(vid.currentTime - targetTime) > 1.2) {
+            vid.currentTime = targetTime;
+          }
+        }
+        if (typeof cmd.muted === 'boolean' && vid.muted !== cmd.muted) {
+          vid.muted = cmd.muted;
+        }
+        if (typeof cmd.volume === 'number' && Math.abs(vid.volume - cmd.volume) > 0.01) {
+          vid.volume = cmd.volume;
+        }
+        if (typeof cmd.playing === 'boolean') {
+          if (cmd.playing && vid.paused) vid.play().catch(() => {});
+          else if (!cmd.playing && !vid.paused) vid.pause();
+        }
+      });
+    }
+
+    function seekPlaylistProgress(event) {
+      const activeItem = state.playlist[state.programPlaylistIndex];
+      if (!activeItem) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+
+      if (activeItem.type === 'image') {
+        const dur = Math.max(1, Number(activeItem.durationSec) || 10);
+        imageElapsedSec = ratio * dur;
+        updatePlaylistProgressUI(imageElapsedSec, dur);
+      } else {
+        document.querySelectorAll('video[data-role="playlist-video"]').forEach(vid => {
+          if (isFinite(vid.duration) && vid.duration > 0) {
+            const targetTime = ratio * vid.duration;
+            if (Math.abs(vid.currentTime - targetTime) > 1.2) {
+              vid.currentTime = targetTime;
+            }
+          }
+        });
+        if (bc && !isOutputMode) {
+          bc.postMessage({ type: 'TRANSPORT_CMD', seekRatio: ratio });
+        }
+      }
+    }
+
+    function startImageAutoAdvanceLoop() {
+      if (imageTimerInterval) clearInterval(imageTimerInterval);
+      imageTimerInterval = setInterval(() => {
+        if (isOutputMode) return;
+        const activeItem = state.playlist[state.programPlaylistIndex];
+        if (!activeItem) {
+          updatePlaylistProgressUI(0, 0);
+          return;
+        }
+
+        if (activeItem.type === 'image') {
+          const total = Math.max(1, Number(activeItem.durationSec) || 10);
+          if (state.playlistPlaying && !state.freeze) {
+            imageElapsedSec += 0.25;
+            if (imageElapsedSec >= total) {
+              if (state.playlistAutoAdvance) {
+                imageElapsedSec = 0;
+                nextPlaylistItem();
+              } else {
+                imageElapsedSec = total;
+                state.playlistPlaying = false;
+                saveAndBroadcast();
+                renderControlDeck();
+              }
+            }
+          }
+          updatePlaylistProgressUI(imageElapsedSec, total);
+        } else {
+          const pgmVid = document.querySelector('#program-monitor-mount video[data-role="playlist-video"]')
+            || document.querySelector('video[data-role="playlist-video"]');
+          if (pgmVid && isFinite(pgmVid.duration) && pgmVid.duration > 0) {
+            updatePlaylistProgressUI(pgmVid.currentTime, pgmVid.duration);
+          } else {
+            updatePlaylistProgressUI(0, Number(activeItem.durationSec) || 0);
+          }
+        }
+      }, 250);
+    }
+
+    function updatePlaylistProgressUI(elapsed, total) {
+      const fill = document.getElementById('pl-progress-fill');
+      const elSpan = document.getElementById('pl-time-elapsed');
+      const remSpan = document.getElementById('pl-time-remaining');
+      if (!fill || !elSpan || !remSpan) return;
+
+      if (!total || total <= 0) {
+        fill.style.width = '0%';
+        elSpan.textContent = '00:00';
+        remSpan.textContent = '-00:00';
+        return;
+      }
+
+      const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      fill.style.width = `${pct}%`;
+      elSpan.textContent = formatMMSS(elapsed);
+      remSpan.textContent = '-' + formatMMSS(Math.max(0, total - elapsed));
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. CONTROL DECK UI RENDERING
+    // -----------------------------------------------------------------------
+    function populateFormInputsFromState() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val ?? '';
+      };
+      const setChk = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!val;
+      };
+
+      setVal('transition-type', state.transition);
+      setVal('input-org-name', state.orgName);
+      setVal('input-ticker-text', state.tickerText);
+      setVal('input-ticker-speed', state.tickerSpeed);
+      setVal('input-flash-title', state.flashTitle);
+      setVal('input-flash-text', state.flashText);
+      setChk('input-ken-burns', state.kenBurns);
+      setVal('input-pl-volume', state.playlistVolume);
+
+      const spdLbl = document.getElementById('label-ticker-speed');
+      if (spdLbl) spdLbl.textContent = `${state.tickerSpeed}s`;
+    }
+
+    function renderControlDeck(animateStage = false) {
+      const pgmItem = state.playlist[state.programPlaylistIndex];
+
+      const pgmBadge = document.getElementById('pgm-scene-badge');
+      const pgmFlags = document.getElementById('pgm-status-flags');
+
+      if (pgmBadge) {
+        pgmBadge.textContent = pgmItem
+          ? `[${state.programPlaylistIndex + 1}/${state.playlist.length}] ${pgmItem.title}`
+          : 'EMPTY QUEUE';
+      }
+      if (pgmFlags) {
+        const flags = [];
+        if (state.ftb) flags.push('FTB');
+        if (state.freeze) flags.push('FREEZE');
+        if (!state.playlistPlaying) flags.push('PAUSED (READY)');
+        pgmFlags.textContent = flags.length ? flags.join(' • ') : 'PLAYING LIVE';
+      }
+
+      styleCyberToggleBtn('btn-bug-logo', state.showBugLogo, 'bg-cyber-cyan/20 border-cyber-cyan text-cyber-cyan');
+      styleCyberToggleBtn('btn-ticker', state.showTicker, 'bg-cyber-cyan/20 border-cyber-cyan text-cyber-cyan');
+      styleCyberToggleBtn('btn-flash-banner', state.showFlashBanner, 'bg-cyber-amber/20 border-cyber-amber text-cyber-amber');
+      styleCyberToggleBtn('btn-freeze', state.freeze, 'bg-sky-500/25 border-sky-400 text-sky-200');
+      styleCyberToggleBtn('btn-ftb', state.ftb, 'bg-cyber-magenta/30 border-cyber-magenta text-white');
+
+      const btnTickerPanel = document.getElementById('btn-ticker-panel');
+      if (btnTickerPanel) {
+        btnTickerPanel.textContent = state.showTicker ? 'ON AIR' : 'OFF';
+        btnTickerPanel.className = state.showTicker
+          ? 'px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase bg-cyber-cyan text-slate-950'
+          : 'px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase bg-cyber-surface text-slate-400 border border-slate-700';
+      }
+      const btnFlashPanel = document.getElementById('btn-flash-panel');
+      if (btnFlashPanel) {
+        btnFlashPanel.textContent = state.showFlashBanner ? 'ON AIR' : 'OFF';
+        btnFlashPanel.className = state.showFlashBanner
+          ? 'px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase bg-cyber-magenta text-white'
+          : 'px-3 py-1 rounded-lg font-mono text-xs font-extrabold uppercase bg-cyber-surface text-slate-400 border border-slate-700';
+      }
+
+      const logoThumb = document.getElementById('logo-preview-thumb');
+      const logoUrl = getMediaUrl(state.customLogoMediaId);
+      if (logoThumb) {
+        logoThumb.innerHTML = logoUrl
+          ? `<img src="${logoUrl}" class="w-full h-full object-contain p-1">`
+          : `<span class="ico ico-shield w-5 h-5 text-cyber-cyan" aria-hidden="true"></span>`;
+      }
+
+      const pgmMount = document.getElementById('program-monitor-mount');
+      if (pgmMount) {
+        const effectivePgm = (state.freeze && frozenProgramState) ? frozenProgramState : state;
+        mountStageWithVideoPersistence(pgmMount, effectivePgm, 'program', animateStage);
+      }
+
+      renderPlaylistUI();
+    }
+
+    function styleCyberToggleBtn(id, active, activeClasses) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `py-2 px-2.5 rounded-lg border font-mono text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${
+        active ? activeClasses : 'bg-cyber-surface border-slate-700/90 text-slate-400 hover:bg-cyber-elevated hover:text-slate-200'
+      }`;
+    }
+
+    function renderPlaylistUI() {
+      const countBadge = document.getElementById('playlist-count-badge');
+      if (countBadge) countBadge.textContent = state.playlist.length;
+
+      const btnPlayPause = document.getElementById('btn-pl-playpause');
+      if (btnPlayPause) {
+        btnPlayPause.innerHTML = state.playlistPlaying
+          ? `<span class="ico ico-pause w-4 h-4" aria-hidden="true"></span><span>PAUSE</span>`
+          : `<span class="ico ico-play w-4 h-4" aria-hidden="true"></span><span>PLAY</span>`;
+        btnPlayPause.className = state.playlistPlaying
+          ? 'hud-chamfer px-5 py-2 rounded-lg bg-cyber-amber text-slate-950 font-mono text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)] transition transform active:scale-95'
+          : 'hud-chamfer px-5 py-2 rounded-lg bg-cyber-green text-slate-950 font-mono text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition transform active:scale-95';
+      }
+
+      const btnAutoAdv = document.getElementById('btn-pl-autoadvance');
+      if (btnAutoAdv) {
+        btnAutoAdv.className = state.playlistAutoAdvance
+          ? 'px-2.5 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase bg-cyber-cyan/20 border-cyber-cyan text-cyber-cyan transition'
+          : 'px-2.5 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase bg-cyber-surface border-slate-700 text-slate-400 transition';
+      }
+
+      const btnLoop = document.getElementById('btn-pl-loop');
+      if (btnLoop) {
+        btnLoop.className = state.playlistLoop
+          ? 'px-2.5 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase bg-cyber-cyan/20 border-cyber-cyan text-cyber-cyan transition'
+          : 'px-2.5 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase bg-cyber-surface border-slate-700 text-slate-400 transition';
+      }
+
+      const btnMute = document.getElementById('btn-pl-mute');
+      if (btnMute) {
+        btnMute.innerHTML = state.playlistMuted
+          ? `<span class="ico ico-volume-x w-3.5 h-3.5" aria-hidden="true"></span><span>OUT MUTE</span>`
+          : `<span class="ico ico-volume-2 w-3.5 h-3.5" aria-hidden="true"></span><span>OUT</span>`;
+        btnMute.className = state.playlistMuted
+          ? 'px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-extrabold uppercase flex items-center gap-1 bg-cyber-magenta/25 border-cyber-magenta text-cyber-magenta transition'
+          : 'px-2.5 py-1.5 rounded-lg border font-mono text-[10px] font-extrabold uppercase flex items-center gap-1 bg-cyber-surface border-slate-700 text-cyber-cyan transition';
+      }
+
+      const btnContain = document.getElementById('btn-fit-contain');
+      const btnCover = document.getElementById('btn-fit-cover');
+      if (btnContain && btnCover) {
+        btnContain.className = state.mediaFit === 'contain'
+          ? 'px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase bg-cyber-cyan text-slate-950'
+          : 'px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase text-slate-400 hover:text-white';
+        btnCover.className = state.mediaFit === 'cover'
+          ? 'px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase bg-cyber-cyan text-slate-950'
+          : 'px-2.5 py-1 rounded font-mono text-[10px] font-extrabold uppercase text-slate-400 hover:text-white';
+      }
+
+      const container = document.getElementById('playlist-items-container');
+      if (!container) return;
+
+      if (!state.playlist.length) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-xl border border-slate-800 bg-cyber-bg/60 text-slate-400 font-mono text-xs">
+            ANTREAN MASIH KOSONG.<br>
+            <span class="text-[11px] text-slate-500">Klik atau tarik file video/gambar lokal ke kotak unggah di atas.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.playlist.map((item, idx) => {
+        const isLive = idx === state.programPlaylistIndex;
+        const thumbUrl = getMediaThumbUrl(item.mediaId);
+        const thumbHTML = thumbUrl
+          ? `<img src="${thumbUrl}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center bg-cyber-surface text-cyber-cyan font-mono">
+               <span class="ico ${item.type === 'video' ? 'ico-clapperboard' : 'ico-monitor'} w-4 h-4 mb-0.5" aria-hidden="true"></span>
+               <span class="text-[9px] font-bold">${item.type.toUpperCase()}</span>
+             </div>`;
+
+        const typeBadge = item.type === 'video'
+          ? `<span class="px-1.5 py-0.5 rounded bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/40 font-mono text-[9px] font-extrabold">VID</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-cyber-green/20 text-cyber-green border border-cyber-green/40 font-mono text-[9px] font-extrabold">IMG</span>`;
+
+        const liveBadge = isLive
+          ? `<span class="px-1.5 py-0.5 rounded bg-cyber-magenta text-white font-mono text-[9px] font-extrabold">${state.playlistPlaying ? 'LIVE' : 'CUED'}</span>`
+          : '';
+
+        return `
+          <div class="p-2 rounded-lg border transition flex items-center gap-2 ${
+            isLive
+              ? 'bg-cyber-magenta/10 border-cyber-magenta shadow-[0_0_12px_rgba(255,42,95,0.2)]'
+              : 'bg-cyber-bg border-slate-800 hover:border-slate-700'
+          }">
+            <button type="button" onclick="selectPlaylistIndex(${idx})" title="Siapkan Media ke Layar (Tekan PLAY untuk memutar)" class="w-16 h-10 rounded overflow-hidden bg-black border border-slate-700 shrink-0 relative group">
+              ${thumbHTML}
+              <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                <span class="ico ico-monitor w-4 h-4 text-cyber-cyan" aria-hidden="true"></span>
+              </div>
+            </button>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-[10px] text-slate-500 font-bold">#${idx + 1}</span>
+                ${typeBadge}
+                ${liveBadge}
+                <input
+                  type="text"
+                  value="${escapeHtml(item.title)}"
+                  onchange="updatePlaylistItemField(${idx}, 'title', this.value)"
+                  class="flex-1 min-w-0 bg-transparent border-b border-transparent focus:border-cyber-cyan text-xs font-semibold text-white truncate focus:outline-none"
+                />
+              </div>
+
+              <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+                ${item.type === 'image' ? `
+                  <span>DURASI SLIDE:</span>
+                  <input
+                    type="number"
+                    min="2"
+                    max="600"
+                    value="${item.durationSec || 10}"
+                    onchange="updatePlaylistItemField(${idx}, 'durationSec', Math.max(2, Number(this.value) || 10))"
+                    class="w-12 bg-cyber-surface border border-slate-700 rounded px-1.5 py-0.5 text-center text-cyber-cyan font-bold"
+                  />
+                  <span>DTK</span>
+                ` : `
+                  <span>VIDEO LOKAL // ${formatMMSS(item.durationSec || 0)}</span>
+                `}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="movePlaylistItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Naikkan" class="p-1.5 rounded bg-cyber-surface hover:bg-cyber-elevated disabled:opacity-30 text-slate-300">
+                <span class="ico ico-chevron-up w-3.5 h-3.5" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="movePlaylistItem(${idx}, 1)" ${idx === state.playlist.length - 1 ? 'disabled' : ''} title="Turunkan" class="p-1.5 rounded bg-cyber-surface hover:bg-cyber-elevated disabled:opacity-30 text-slate-300">
+                <span class="ico ico-chevron-down w-3.5 h-3.5" aria-hidden="true"></span>
+              </button>
+              <button type="button" onclick="removePlaylistItem(${idx})" title="Hapus" class="p-1.5 rounded bg-cyber-magenta/15 hover:bg-cyber-magenta/30 text-cyber-magenta">
+                <span class="ico ico-trash-2 w-3.5 h-3.5" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. DOM-PERSISTENT STAGE RENDERER (PREVENTS VIDEO RESTART ON RE-RENDER)
+    // -----------------------------------------------------------------------
+    function renderOutputStage(animateTransition = false) {
+      const mount = document.getElementById('videotron-output-mount');
+      if (!mount) return;
+      const effectiveState = (state.freeze && frozenProgramState) ? frozenProgramState : state;
+      mountStageWithVideoPersistence(mount, effectiveState, 'output', animateTransition);
+    }
+
+    function mountStageWithVideoPersistence(mount, s, monitorRole, animateTransition) {
+      const isOutput = monitorRole === 'output';
+      const targetIndex = s.programPlaylistIndex;
+      const activeItem = s.playlist && s.playlist[targetIndex];
+      const itemUrl = activeItem ? getMediaUrl(activeItem.mediaId) : '';
+      const desiredVideoKey = (activeItem && activeItem.type === 'video' && itemUrl)
+        ? `${activeItem.mediaId}::${itemUrl}`
+        : null;
+
+      let preservedVideo = null;
+      const existingVideo = mount.querySelector('video[data-role="playlist-video"]');
+      if (existingVideo && desiredVideoKey && existingVideo.dataset.mediaKey === desiredVideoKey) {
+        preservedVideo = existingVideo;
+        preservedVideo.remove();
+      }
+
+      mount.innerHTML = buildStageHTML(s, monitorRole, animateTransition, Boolean(preservedVideo));
+
+      if (preservedVideo) {
+        const slot = mount.querySelector('[data-video-slot="true"]');
+        if (slot) {
+          preservedVideo.className = `w-full h-full ${s.mediaFit === 'cover' ? 'object-cover' : 'object-contain'}`;
+          preservedVideo.loop = Boolean(!s.playlistAutoAdvance && s.playlistLoop);
+          slot.appendChild(preservedVideo);
+        }
+      }
+
+      const vid = mount.querySelector('video[data-role="playlist-video"]');
+      if (vid) {
+        const shouldPlay = Boolean(s.playlistPlaying && !s.freeze);
+        if (!isOutput) {
+          if (!vid.muted) vid.muted = true;
+          if (vid.volume !== 0) vid.volume = 0;
+        } else {
+          const targetMute = Boolean(s.playlistMuted || s.ftb);
+          if (vid.muted !== targetMute) vid.muted = targetMute;
+          if (Math.abs(vid.volume - s.playlistVolume) > 0.01) {
+            vid.volume = s.playlistVolume;
+          }
+        }
+
+        if (shouldPlay && vid.paused) {
+          vid.play().catch(() => {});
+        } else if (!shouldPlay && !vid.paused) {
+          vid.pause();
+        }
+      }
+    }
+
+    function buildStageHTML(s, monitorRole, animateTransition, hasPreservedVideo = false) {
+      const isOutput = monitorRole === 'output';
+      const targetIndex = s.programPlaylistIndex;
+
+      const scale = isOutput ? 1 : 0.65;
+      const px = (n) => `${(n * scale).toFixed(1)}px`;
+
+      const logoUrl = getMediaUrl(s.customLogoMediaId);
+      const emblemHTML = logoUrl
+        ? `<img src="${logoUrl}" style="height:${px(46)}; width:${px(46)};" class="object-contain drop-shadow-md" />`
+        : `<svg style="width:${px(42)}; height:${px(42)};" viewBox="0 0 64 64" fill="none">
+            <path d="M32 4L8 14v18c0 15.2 10.2 29.4 24 32 13.8-2.6 24-16.8 24-32V14L32 4z" fill="rgba(0,240,255,0.16)" stroke="#00f0ff" stroke-width="3"/>
+            <path d="M32 16l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10.1-9-4.7-9 4.7 1.7-10.1-7.3-7.1 10.1-1.5L32 16z" fill="#00f0ff"/>
+          </svg>`;
+
+      const activeItem = s.playlist && s.playlist[targetIndex];
+      const fitClass = s.mediaFit === 'cover' ? 'object-cover' : 'object-contain';
+      const kbClass = (s.kenBurns && s.playlistPlaying) ? 'animate-ken-burns' : '';
+      const itemUrl = activeItem ? getMediaUrl(activeItem.mediaId) : '';
+      const posterUrl = activeItem && activeItem.type === 'video' ? getMediaThumbUrl(activeItem.mediaId) : '';
+
+      let sceneHTML = '';
+      if (activeItem && itemUrl) {
+        if (activeItem.type === 'video') {
+          const mediaKey = `${activeItem.mediaId}::${itemUrl}`;
+          const shouldMute = !isOutput || s.playlistMuted || s.ftb;
+          const muteAttr = shouldMute ? 'muted' : '';
+          const loopAttr = (!s.playlistAutoAdvance && s.playlistLoop) ? 'loop' : '';
+          const endedAttr = isOutput ? `onended="if(bc) bc.postMessage({type:'PLAYLIST_ITEM_ENDED'})"` : '';
+          const posterAttr = posterUrl ? `poster="${escapeHtml(posterUrl)}"` : '';
+
+          sceneHTML = `
+            <div data-video-slot="true" class="w-full h-full bg-black flex items-center justify-center relative">
+              ${hasPreservedVideo ? '' : `
+                <video
+                  data-role="playlist-video"
+                  data-monitor="${monitorRole}"
+                  data-media-key="${escapeHtml(mediaKey)}"
+                  src="${itemUrl}"
+                  ${posterAttr}
+                  preload="auto"
+                  ${muteAttr}
+                  ${loopAttr}
+                  ${endedAttr}
+                  playsinline
+                  class="w-full h-full ${fitClass}"
+                ></video>
+              `}
+            </div>
+          `;
+        } else {
+          sceneHTML = `
+            <div class="w-full h-full bg-black flex items-center justify-center overflow-hidden relative">
+              <img src="${itemUrl}" class="w-full h-full ${fitClass} ${kbClass}" />
+            </div>
+          `;
+        }
+      } else {
+        sceneHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center relative z-10" style="padding:${px(40)};">
+            <div style="width:${px(74)}; height:${px(74)}; margin-bottom:${px(18)}; border-radius:${px(16)}; background:rgba(11,17,32,0.85); border:1px solid rgba(0,240,255,0.4);" class="flex items-center justify-center shadow-[0_0_24px_rgba(0,240,255,0.18)] backdrop-blur-md">
+              ${logoUrl
+                ? `<img src="${logoUrl}" style="height:${px(54)}; width:${px(54)};" class="object-contain" />`
+                : `<svg style="width:${px(48)}; height:${px(48)};" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 4L8 14v18c0 15.2 10.2 29.4 24 32 13.8-2.6 24-16.8 24-32V14L32 4z" fill="rgba(0,240,255,0.16)" stroke="#00f0ff" stroke-width="3"/>
+                    <path d="M32 16l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10.1-9-4.7-9 4.7 1.7-10.1-7.3-7.1 10.1-1.5L32 16z" fill="#00f0ff"/>
+                  </svg>`
+              }
+            </div>
+            <div style="font-size:${px(18)}; letter-spacing:0.2em;" class="font-display font-bold text-white uppercase">
+              ${escapeHtml(s.orgName)}
+            </div>
+            <div style="font-size:${px(11)}; letter-spacing:0.24em; margin-top:${px(6)};" class="font-mono font-bold text-cyber-cyan uppercase">
+              PEMERINTAH PROVINSI KALIMANTAN SELATAN
+            </div>
+            <div style="font-size:${px(11)}; margin-top:${px(16)}; padding:${px(5)} ${px(14)}; border-radius:9999px; background:rgba(5,8,15,0.75); border:1px solid rgba(0,240,255,0.25);" class="font-mono text-slate-400 uppercase tracking-widest">
+              MEDIA PLAYLIST READY // WAITING FOR LOCAL VIDEO OR IMAGE
+            </div>
+          </div>
+        `;
+      }
+
+      const bugLogoHTML = s.showBugLogo ? `
+        <div style="top:${px(22)}; left:${px(26)}; padding:${px(8)} ${px(14)}; border-radius:${px(10)}; background:rgba(5,8,15,0.72); border:1px solid rgba(0,240,255,0.35);" class="absolute z-30 flex items-center gap-2.5 backdrop-blur-md shadow-lg">
+          ${emblemHTML}
+          <div class="text-left">
+            <div style="font-size:${px(13)}; letter-spacing:0.12em;" class="font-display font-bold text-white uppercase leading-tight">
+              ${escapeHtml(s.orgName)}
+            </div>
+            <div style="font-size:${px(10)}; letter-spacing:0.18em;" class="font-mono text-cyber-cyan font-bold uppercase">
+              PROVINSI KALIMANTAN SELATAN
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const flashHTML = s.showFlashBanner ? `
+        <div style="bottom:${s.showTicker ? px(66) : px(28)}; left:50%; transform:translateX(-50%); width:84%; padding:${px(14)} ${px(24)}; border-radius:${px(12)}; background:linear-gradient(90deg, rgba(159,18,57,0.95), rgba(11,17,32,0.95)); border:2px solid #ff2a5f;" class="absolute z-40 shadow-2xl backdrop-blur-md flex items-center gap-4">
+          <div style="padding:${px(6)} ${px(12)}; font-size:${px(13)};" class="rounded bg-cyber-amber text-slate-950 font-mono font-extrabold uppercase shrink-0">
+            ${escapeHtml(s.flashTitle || 'PENGUMUMAN')}
+          </div>
+          <div style="font-size:${px(18)};" class="font-sans font-semibold text-white leading-snug">
+            ${escapeHtml(s.flashText)}
+          </div>
+        </div>
+      ` : '';
+
+      const tickerHTML = s.showTicker ? `
+        <div style="height:${px(42)}; border-top:2px solid #00f0ff; background:rgba(5,8,15,0.92);" class="absolute bottom-0 inset-x-0 z-30 flex items-center overflow-hidden backdrop-blur-md">
+          <div style="padding:0 ${px(16)}; font-size:${px(13)}; letter-spacing:0.15em;" class="h-full bg-cyber-cyan text-slate-950 font-mono font-extrabold uppercase flex items-center shrink-0 z-10">
+            INFO BKD KALSEL
+          </div>
+          <div class="flex-1 overflow-hidden relative h-full flex items-center">
+            <div style="font-size:${px(17)}; animation-duration:${s.tickerSpeed || 28}s;" class="animate-marquee font-sans font-semibold text-white tracking-wide">
+              ${escapeHtml(s.tickerText)}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const ftbHTML = s.ftb ? `<div class="absolute inset-0 bg-black z-50 transition-opacity duration-300"></div>` : '';
+
+      let transitionClass = '';
+      if (animateTransition) {
+        if (s.transition === 'fade') transitionClass = 'stage-fade-enter';
+        else if (s.transition === 'slide') transitionClass = 'stage-slide-enter';
+      }
+
+      return `
+        <div class="w-full h-full relative overflow-hidden cyber-matte-canvas text-white">
+          <div class="absolute inset-0 cyber-hud-lines pointer-events-none opacity-60"></div>
+
+          <div class="relative z-10 w-full h-full ${transitionClass}">
+            ${sceneHTML}
+          </div>
+
+          ${bugLogoHTML}
+          ${flashHTML}
+          ${tickerHTML}
+          ${ftbHTML}
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
