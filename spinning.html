@@ -206,7 +206,7 @@
                         </div>
 
                         <!-- Center Hub Button -->
-                        <button type="button" id="centerSpinBtn" aria-label=""
+                        <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
                             class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 aspect-square rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-2 sm:border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
                             <span class="text-[10px] sm:text-xs md:text-sm font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors leading-none">
                                 SPIN
@@ -217,7 +217,7 @@
 
                     <!-- Primary Spin CTA Button -->
                     <div class="mt-4 sm:mt-6 w-full max-w-[260px] sm:max-w-xs z-10 px-1">
-                    <button type="button" id="spinBtn"
+                        <button type="button" id="spinBtn"
                             class="w-full py-3 sm:py-4 px-5 sm:px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:via-orange-400 hover:to-pink-400 text-slate-950 font-extrabold text-sm sm:text-lg tracking-wide shadow-xl shadow-orange-500/30 hover:shadow-orange-400/45 active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2 sm:gap-2.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                             <i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-slate-950 shrink-0"></i>
                             <span id="spinBtnText">PUTAR RODA</span>
@@ -468,28 +468,28 @@
             {
                 id: 'prize-pajero',
                 name: 'Pajero Sport',
-                imageUrl: '',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnHUi6ZDGbnjnvbubhTJDtIac2QfXYjcWbdZQR3xYzBDjiB3AwHG-0FM9w&s=10',
                 fallbackIcon: 'car',
                 accent: 'from-amber-400/25 to-orange-500/20',
             },
             {
                 id: 'prize-sempak-berenda',
                 name: '1 Set Sempak Berenda',
-                imageUrl: '',
+                imageUrl: 'https://down-id.img.susercontent.com/file/30130f6b41f4e6346521a6171630d00d',
                 fallbackIcon: 'sparkles',
                 accent: 'from-pink-400/25 to-rose-500/20',
             },
             {
                 id: 'prize-sepeda-listrik',
                 name: 'Sepeda Listrik',
-                imageUrl: '',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvEi2H1O1pOxunT5lTy_pIM5DTsA_m5-ACQ9NiiG5Hwg&s=10',
                 fallbackIcon: 'bike',
                 accent: 'from-cyan-400/25 to-sky-500/20',
             },
             {
                 id: 'prize-payung-cantik',
                 name: 'Payung Cantik',
-                imageUrl: '',
+                imageUrl: 'https://img.lazcdn.com/g/p/f69d68f8ce8f66d6858b0b9e17b782d2.jpg_720x720q80.jpg',
                 fallbackIcon: 'umbrella',
                 accent: 'from-fuchsia-400/25 to-purple-500/20',
             },
@@ -1422,7 +1422,7 @@
             modalPrizeTitle.textContent = entry.prize.name;
             modalPrizeSubtitle.textContent = alreadyRemoved
                 ? 'Nama otomatis dihapus dari roda'
-                : 'SELAMAT';
+                : 'Pilih tindakan lanjutan di bawah';
 
             modalPrizeImageWrap.innerHTML = '';
             modalPrizeImageWrap.appendChild(
