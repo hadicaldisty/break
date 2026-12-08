@@ -184,10 +184,10 @@
                     </div>
 
                     <!-- Wheel Container -->
-                    <div id="wheelWrapper" class="relative mx-auto w-[min(80vw,56dvh)] sm:w-[min(64vw,58dvh)] md:w-[min(48vw,60dvh)] lg:w-[min(36vw,62dvh)] max-w-[440px] min-w-[210px] aspect-square rounded-full flex items-center justify-center select-none z-10 transition-[width,height] duration-200">
+                    <div id="wheelWrapper" class="relative mx-auto w-[min(92vw,70dvh)] sm:w-[min(82vw,72dvh)] md:w-[min(68vw,74dvh)] lg:w-[min(56vw,75dvh)] max-w-[640px] min-w-[240px] aspect-square rounded-full flex items-center justify-center select-none z-10 transition-[width,height] duration-200">
                         <!-- Top Pointer / Arrow -->
-                        <div class="absolute -top-3.5 sm:-top-4 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
-                            <svg class="w-9 h-11 sm:w-11 sm:h-[52px]" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <div class="absolute -top-4 sm:-top-5 left-1/2 -translate-x-1/2 z-20 pointer-shadow">
+                            <svg class="w-10 h-12 sm:w-12 sm:h-14" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M22 50L5.5 14.5C3.4 10 6.7 5 11.6 5H32.4C37.3 5 40.6 10 38.5 14.5L22 50Z" fill="url(#pointerGrad)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round" />
                                 <circle cx="22" cy="14" r="4.5" fill="#0F172A" />
                                 <defs>
@@ -207,11 +207,11 @@
 
                         <!-- Center Hub Button -->
                         <button type="button" id="centerSpinBtn" aria-label="Putar Roda"
-                            class="w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 aspect-square rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-2 sm:border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
-                            <span class="text-[9px] sm:text-xs font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors leading-none">
+                            class="w-14 h-14 sm:w-20 sm:h-20 md:w-24 md:h-24 aspect-square rounded-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border-2 sm:border-4 border-amber-300/80 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-center z-20 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer group shrink-0">
+                            <span class="text-[10px] sm:text-xs md:text-sm font-black tracking-wider uppercase text-amber-300 group-hover:text-white transition-colors leading-none">
                                 SPIN
                             </span>
-                            <i data-lucide="zap" class="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 mt-0.5 shrink-0"></i>
+                            <i data-lucide="zap" class="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-amber-400 mt-0.5 shrink-0"></i>
                         </button>
                     </div>
 
@@ -766,22 +766,24 @@
         // 6. SPINNING WHEEL RENDERING & PHYSICS
         // =========================================================================
         function getResponsiveWheelSize() {
-            const rect = wheelWrapper.getBoundingClientRect();
-            const measuredSide = rect.width > 0 && rect.height > 0
-                ? Math.min(rect.width, rect.height) - 14
-                : 0;
             const isLandscape = window.innerWidth > window.innerHeight;
             const isShortViewport = window.innerHeight < 680;
-            const heightFactor = isLandscape && isShortViewport
-                ? 0.50
-                : isShortViewport
-                    ? 0.54
-                    : 0.60;
+
+            // Give even larger proportion when menu drawer is hidden
+            const heightFactor = isMenuHidden
+                ? (isLandscape && isShortViewport ? 0.68 : isShortViewport ? 0.70 : 0.75)
+                : (isLandscape && isShortViewport ? 0.58 : isShortViewport ? 0.62 : 0.68);
+
+            const widthFactor = isMenuHidden
+                ? (window.innerWidth < 640 ? 0.92 : 0.86)
+                : (window.innerWidth < 640 ? 0.90 : window.innerWidth >= 1024 ? 0.52 : 0.80);
+
+            const maxDesktopCap = isMenuHidden ? 640 : 540;
             const maxByViewportHeight = Math.floor(window.innerHeight * heightFactor);
-            const maxByViewportWidth = Math.floor(window.innerWidth * (window.innerWidth < 640 ? 0.80 : 0.72));
+            const maxByViewportWidth = Math.floor(window.innerWidth * widthFactor);
             const fallbackSide = Math.min(maxByViewportWidth, maxByViewportHeight);
-            const targetSide = measuredSide > 0 ? Math.min(measuredSide, fallbackSide) : fallbackSide;
-            return Math.max(200, Math.min(Math.floor(targetSide), 440));
+
+            return Math.max(240, Math.min(Math.floor(fallbackSide), maxDesktopCap));
         }
 
         function resizeWheelCanvas() {
