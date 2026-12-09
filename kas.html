@@ -7,11 +7,6 @@
     <!-- Tailwind CSS & FontAwesome Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Firebase SDK (v9.x Compat) -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-
     <script>
         tailwind.config = {
             theme: {
@@ -38,15 +33,19 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-1.5">
-                        KasKu <span class="bg-blue-100 text-blue-700 text-[10px] px-1.5 py-0.5 rounded font-normal">Cloud JSON</span>
+                        KasKu <span class="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-bold">MULTI PERANGKAT</span>
                     </h1>
                     <p class="text-[11px] text-gray-500 flex items-center gap-1">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Sinkron Semua Perangkat
+                        <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="syncText">Sinkron Cloud Database</span>
                     </p>
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Refresh Manual -->
+                <button onclick="muatDataDariCloud()" title="Segarkan Data" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-2 rounded-lg text-sm transition">
+                    <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+                </button>
                 <!-- Impor JSON -->
                 <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
                     <i class="fa-solid fa-file-import"></i>
@@ -72,7 +71,7 @@
                     <p class="text-sm font-medium text-gray-500">Saldo Kas Saat Ini</p>
                     <h3 id="saldoTotal" class="text-2xl font-bold text-gray-900 mt-1">Rp 0</h3>
                     <p class="text-xs text-emerald-600 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-cloud"></i> Database Cloud Aktif
+                        <i class="fa-solid fa-cloud"></i> Semua Perangkat Sinkron
                     </p>
                 </div>
                 <div class="bg-blue-100 text-blue-600 p-3.5 rounded-full">
@@ -139,14 +138,13 @@
                         <input type="date" id="tanggal" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                     </div>
 
-                    <!-- Kategori (2 Opsi) -->
+                    <!-- Kategori (Hanya 2 Opsi) -->
                     <div>
                         <label for="kategori" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
                         <select id="kategori" required class="w-full p-2.5 border border-gray-300 rounded-lg bg-gray-50 font-medium text-gray-800 outline-none transition">
                             <option value="Kas Masuk">Kas Masuk</option>
                             <option value="Kas Keluar">Kas Keluar</option>
                         </select>
-                        <p class="text-[11px] text-gray-400 mt-1">Kategori otomatis mengikuti tipe transaksi.</p>
                     </div>
 
                     <!-- Jumlah (Rupiah) -->
@@ -158,13 +156,13 @@
                     <!-- Keterangan -->
                     <div>
                         <label for="keterangan" class="block text-sm font-medium text-gray-700 mb-1">Keterangan / Deskripsi</label>
-                        <textarea id="keterangan" rows="3" placeholder="Contoh: Pembayaran pesanan, Biaya listrik, dll." class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                        <textarea id="keterangan" rows="3" placeholder="Contoh: Penjualan produk, Biaya internet..." class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
                     </div>
 
                     <!-- Tombol Aksi -->
                     <div class="flex space-x-2 pt-2">
                         <button type="submit" id="btnSubmit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition text-sm flex items-center justify-center">
-                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan ke Cloud
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke Cloud
                         </button>
                         <button type="button" id="btnBatal" onclick="resetForm()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition text-sm">
                             Batal
@@ -194,10 +192,10 @@
 
                 <!-- Table Container -->
                 <div class="overflow-x-auto flex-grow min-h-[300px] relative">
-                    <!-- Loading Indicator -->
+                    <!-- Loading overlay -->
                     <div id="loadingView" class="absolute inset-0 bg-white bg-opacity-80 flex flex-col items-center justify-center z-10">
                         <i class="fa-solid fa-spinner fa-spin text-3xl text-blue-600 mb-2"></i>
-                        <p class="text-sm text-gray-500 font-medium">Menghubungkan ke Cloud Database...</p>
+                        <p class="text-sm text-gray-500 font-medium">Sinkronisasi Cloud...</p>
                     </div>
 
                     <table class="min-w-full divide-y divide-gray-200 text-left">
@@ -212,7 +210,7 @@
                             </tr>
                         </thead>
                         <tbody id="tabelTransaksi" class="bg-white divide-y divide-gray-100 text-sm">
-                            <!-- Baris data dirender oleh JS -->
+                            <!-- Baris data -->
                         </tbody>
                     </table>
                     
@@ -221,15 +219,17 @@
                         <div class="text-gray-300 text-5xl mb-3">
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
-                        <p class="text-gray-500 font-medium">Belum ada transaksi di cloud</p>
-                        <p class="text-gray-400 text-xs mt-1">Tambahkan transaksi pertama Anda di perangkat mana saja.</p>
+                        <p class="text-gray-500 font-medium">Belum ada transaksi</p>
+                        <p class="text-gray-400 text-xs mt-1">Tambahkan transaksi pertama Anda di perangkat manapun.</p>
                     </div>
                 </div>
 
                 <!-- Footer Tabel -->
                 <div class="p-4 border-t border-gray-100 bg-gray-50 text-xs text-gray-500 flex justify-between items-center">
                     <span id="totalDataLabel">Sinkronisasi...</span>
-                    <span class="flex items-center gap-1"><i class="fa-solid fa-circle text-[8px] text-emerald-500"></i> Cloud JSON Terhubung</span>
+                    <span class="flex items-center gap-1">
+                        <i class="fa-solid fa-cloud text-blue-500"></i> Cloud JSON ID: <strong id="cloudIdLabel">kasku_demo</strong>
+                    </span>
                 </div>
             </div>
 
@@ -242,51 +242,77 @@
         <span id="toastText"></span>
     </div>
 
-    <!-- Script Utama: Firebase Cloud integration -->
+    <!-- Script Utama -->
     <script>
-        // ----------------------------------------------------
-        // KONFIGURASI DATABASE CLOUD (FIREBASE REALTIME DATABASE)
-        // ----------------------------------------------------
-        // Gunakan Firebase Config Anda sendiri untuk database pribadi:
-        const firebaseConfig = {
-            databaseURL: "https://kasku-cloud-default-rtdb.asia-southeast1.firebasedatabase.app/"
-        };
-
-        // Inisialisasi Firebase
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const refKas = database.ref('transaksi_kas');
+        // Gunakan API Storage Cloud Publik JSON (kvdb.io / free key-value)
+        const CLOUD_URL = "https://kvdb.io/4yZitG364rLpt9UuUa68m7/kasku_transaksi_v1";
 
         let transaksiList = [];
 
-        // Inisialisasi & Dengarkan Perubahan Secara Real-time dari Semua Perangkat
+        // Inisialisasi awal
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
             tipeBerubah('masuk');
+            muatDataDariCloud();
 
-            // Listening real-time data dari Firebase Cloud
-            refKas.on('value', (snapshot) => {
-                const data = snapshot.val();
-                transaksiList = [];
-                
-                if (data) {
-                    // Konversi object Firebase ke array
-                    Object.keys(data).forEach(key => {
-                        transaksiList.push({
-                            id: key,
-                            ...data[key]
-                        });
-                    });
-                }
-
-                // Sembunyikan loading
-                document.getElementById('loadingView').classList.add('hidden');
-                muatData();
-            }, (error) => {
-                showToast("Gagal terhubung ke database cloud!", "error");
-                console.error(error);
-            });
+            // Auto-refresh data setiap 15 detik dari cloud
+            setInterval(muatDataDariCloud, 15000);
         });
+
+        // Muat Data Dari Cloud
+        async function muatDataDariCloud() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            if(refreshIcon) refreshIcon.classList.add('fa-spin');
+            
+            try {
+                const response = await fetch(CLOUD_URL);
+                if (response.ok) {
+                    const text = await response.text();
+                    if (text.trim() === "" || text === "null") {
+                        transaksiList = [];
+                    } else {
+                        transaksiList = JSON.parse(text);
+                    }
+                } else if (response.status === 404) {
+                    // Jika cloud kosong/belum ada key
+                    transaksiList = [
+                        { id: "1", tanggal: "2026-12-08", tipe: "masuk", kategori: "Kas Masuk", jumlah: 5200000, keterangan: "Pembayaran Pesanan #1042" },
+                        { id: "2", tanggal: "2026-12-07", tipe: "keluar", kategori: "Kas Keluar", jumlah: 1450000, keterangan: "Biaya Listrik & Internet Kantor" }
+                    ];
+                    await kirimKeCloud();
+                }
+            } catch (error) {
+                console.warn("Koneksi cloud bermasalah, menggunakan data lokal sementara:", error);
+                const local = localStorage.getItem('kas_data_fallback');
+                if (local) transaksiList = JSON.parse(local);
+                document.getElementById('syncText').textContent = "Offline (Lokal)";
+                document.getElementById('syncDot').className = "inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+            } finally {
+                document.getElementById('loadingView').classList.add('hidden');
+                if(refreshIcon) refreshIcon.classList.remove('fa-spin');
+                muatData();
+            }
+        }
+
+        // Kirim update ke Cloud
+        async function kirimKeCloud() {
+            localStorage.setItem('kas_data_fallback', JSON.stringify(transaksiList));
+            try {
+                document.getElementById('syncText').textContent = "Menyimpan ke Cloud...";
+                const res = await fetch(CLOUD_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(transaksiList),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (res.ok) {
+                    document.getElementById('syncText').textContent = "Terhubung & Sinkron";
+                    document.getElementById('syncDot').className = "inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                }
+            } catch (e) {
+                console.error("Gagal kirim ke cloud:", e);
+                showToast("Gagal sinkron ke Cloud, tersimpan lokal sementara!", "warning");
+            }
+        }
 
         // Format Rupiah & Tanggal
         function formatRupiah(angka) {
@@ -303,7 +329,6 @@
             return new Date(dateStr).toLocaleDateString('id-ID', opsi);
         }
 
-        // Sinkronisasi Tipe dan Kategori (Kas Masuk / Kas Keluar)
         function tipeBerubah(tipe) {
             const labelMasuk = document.getElementById('labelMasuk');
             const labelKeluar = document.getElementById('labelKeluar');
@@ -322,7 +347,6 @@
             }
         }
 
-        // Hitung Ringkasan KPI
         function hitungStatistik() {
             let totalMasuk = 0;
             let totalKeluar = 0;
@@ -355,7 +379,6 @@
             }
         }
 
-        // Render data ke tabel
         function muatData() {
             hitungStatistik();
             
@@ -368,7 +391,6 @@
                 return cocokKeyword && cocokKat;
             });
 
-            // Urutkan tanggal terbaru
             dataFiltered.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
 
             const tbody = document.getElementById('tabelTransaksi');
@@ -415,8 +437,7 @@
             document.getElementById('totalDataLabel').textContent = `Menampilkan ${dataFiltered.length} dari ${transaksiList.length} transaksi`;
         }
 
-        // Simpan Transaksi ke Firebase Cloud (Tambah / Edit)
-        function simpanTransaksi(e) {
+        async function simpanTransaksi(e) {
             e.preventDefault();
 
             const id = document.getElementById('transaksiId').value;
@@ -427,32 +448,34 @@
             const keterangan = document.getElementById('keterangan').value;
 
             if (!tanggal || !kategori || isNaN(jumlah) || jumlah <= 0) {
-                showToast("Lengkapi semua data dengan benar!", "error");
+                showToast("Lengkapi semua field!", "error");
                 return;
             }
 
-            const dataTransaksi = { tipe, tanggal, kategori, jumlah, keterangan };
-
             if (id) {
-                // Update ke Cloud
-                refKas.child(id).update(dataTransaksi)
-                    .then(() => {
-                        showToast("Transaksi diperbarui di cloud!", "success");
-                        resetForm();
-                    })
-                    .catch(err => showToast("Gagal memperbarui data: " + err.message, "error"));
+                const index = transaksiList.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    transaksiList[index] = { id, tipe, tanggal, kategori, jumlah, keterangan };
+                    showToast("Transaksi berhasil diperbarui!", "success");
+                }
             } else {
-                // Push data baru ke Cloud
-                refKas.push(dataTransaksi)
-                    .then(() => {
-                        showToast("Transaksi tersimpan ke cloud!", "success");
-                        resetForm();
-                    })
-                    .catch(err => showToast("Gagal menyimpan: " + err.message, "error"));
+                const baru = {
+                    id: Date.now().toString(),
+                    tipe,
+                    tanggal,
+                    kategori,
+                    jumlah,
+                    keterangan
+                };
+                transaksiList.push(baru);
+                showToast("Transaksi berhasil disimpan!", "success");
             }
+
+            resetForm();
+            muatData();
+            await kirimKeCloud();
         }
 
-        // Edit Transaksi
         function editTransaksi(id) {
             const t = transaksiList.find(item => item.id === id);
             if (!t) return;
@@ -470,30 +493,23 @@
 
             document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Simpan Perubahan';
             document.getElementById('btnBatal').classList.remove('hidden');
-
-            document.getElementById('kasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        // Hapus Transaksi dari Cloud
-        function hapusTransaksi(id) {
+        async function hapusTransaksi(id) {
             const t = transaksiList.find(item => item.id === id);
             if (!t) return;
 
-            const konfirmasi = confirm(`Hapus transaksi ini dari Cloud?\n\nTanggal: ${formatTanggalIndo(t.tanggal)}\nKategori: ${t.kategori}\nJumlah: ${formatRupiah(t.jumlah)}\nKeterangan: ${t.keterangan || '-'}`);
-            
-            if (konfirmasi) {
-                refKas.child(id).remove()
-                    .then(() => {
-                        showToast("Transaksi berhasil dihapus dari cloud.", "warning");
-                        if (document.getElementById('transaksiId').value === id) {
-                            resetForm();
-                        }
-                    })
-                    .catch(err => showToast("Gagal menghapus: " + err.message, "error"));
+            if (confirm(`Hapus transaksi ini?\n\nTanggal: ${formatTanggalIndo(t.tanggal)}\nKategori: ${t.kategori}\nJumlah: ${formatRupiah(t.jumlah)}`)) {
+                transaksiList = transaksiList.filter(item => item.id !== id);
+                muatData();
+                showToast("Transaksi dihapus.", "warning");
+                if (document.getElementById('transaksiId').value === id) {
+                    resetForm();
+                }
+                await kirimKeCloud();
             }
         }
 
-        // Reset Form
         function resetForm() {
             document.getElementById('formTitle').textContent = "Tambah Transaksi";
             document.getElementById('formBadge').textContent = "Baru";
@@ -504,82 +520,48 @@
             tipeBerubah('masuk');
             document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
 
-            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan ke Cloud';
+            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke Cloud';
             document.getElementById('btnBatal').classList.add('hidden');
         }
 
-        // Ekspor Data Cloud ke JSON File (Download)
         function eksporJSON() {
-            if (transaksiList.length === 0) {
-                showToast("Tidak ada data untuk diekspor!", "warning");
-                return;
-            }
-            // Hapus ID internal jika ingin ekspor murni
-            const dataEkspor = transaksiList.map(({id, ...rest}) => rest);
-            const dataStr = JSON.stringify(dataEkspor, null, 2);
+            const dataStr = JSON.stringify(transaksiList, null, 2);
             const blob = new Blob([dataStr], { type: "application/json" });
             const url = URL.createObjectURL(blob);
-            
-            const timestamp = new Date().toISOString().split('T')[0];
             const link = document.createElement("a");
             link.href = url;
-            link.download = `kasku_cloud_${timestamp}.json`;
+            link.download = `kas_kasku_${new Date().toISOString().split('T')[0]}.json`;
             link.click();
-            
             URL.revokeObjectURL(url);
             showToast("File JSON berhasil diunduh!", "success");
         }
 
-        // Impor File JSON ke Cloud Database
-        function imporJSON(event) {
+        async function imporJSON(event) {
             const file = event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const importedData = JSON.parse(e.target.result);
                     if (Array.isArray(importedData)) {
-                        const valid = importedData.every(item => item.tipe && item.tanggal && item.kategori && item.jumlah !== undefined);
-                        if (valid) {
-                            if (confirm(`Menemukan ${importedData.length} data. Ganti seluruh data cloud dengan file JSON ini?`)) {
-                                document.getElementById('loadingView').classList.remove('hidden');
-                                
-                                // Reset & timpa di Firebase
-                                refKas.set(null).then(() => {
-                                    const promises = importedData.map(item => {
-                                        const cleanItem = {
-                                            tipe: item.tipe,
-                                            tanggal: item.tanggal,
-                                            kategori: item.kategori,
-                                            jumlah: Number(item.jumlah),
-                                            keterangan: item.keterangan || ''
-                                        };
-                                        return refKas.push(cleanItem);
-                                    });
-
-                                    Promise.all(promises).then(() => {
-                                        showToast("Seluruh data cloud berhasil diperbarui dari JSON!", "success");
-                                    }).catch(err => {
-                                        showToast("Sebagian data gagal diunggah: " + err.message, "error");
-                                    });
-                                });
-                            }
-                        } else {
-                            showToast("Format data JSON tidak valid!", "error");
+                        if (confirm(`Impor ${importedData.length} data dan timpa data di Cloud?`)) {
+                            transaksiList = importedData;
+                            muatData();
+                            await kirimKeCloud();
+                            showToast("Data JSON berhasil diimpor ke Cloud!", "success");
                         }
                     } else {
-                        showToast("File JSON harus berupa array data!", "error");
+                        showToast("Format JSON tidak valid!", "error");
                     }
                 } catch (err) {
-                    showToast("Gagal membaca file JSON!", "error");
+                    showToast("Gagal membaca file!", "error");
                 }
                 event.target.value = '';
             };
             reader.readAsText(file);
         }
 
-        // Toast Notification Helper
         function showToast(pesan, tipe = "success") {
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
@@ -600,7 +582,7 @@
 
             setTimeout(() => {
                 toast.className = "fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm";
-            }, 3500);
+            }, 3000);
         }
     </script>
 </body>
