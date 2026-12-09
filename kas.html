@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasKu - Aplikasi Kas Masuk & Keluar (JSON)</title>
+    <!-- Tailwind CSS & FontAwesome Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-wallet text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">KasKu</h1>
+                    <p class="text-xs text-gray-500">Pencatatan Kas Masuk & Keluar (JSON)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Impor / Unggah JSON -->
+                <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-file-import"></i>
+                    <span class="hidden sm:inline">Impor JSON</span>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="imporJSON(event)">
+                </label>
+                <!-- Ekspor / Unduh JSON -->
+                <button onclick="eksporJSON()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
+                    <i class="fa-solid fa-file-export"></i>
+                    <span class="hidden sm:inline">Ekspor JSON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Barisan Kartu Ringkasan (KPI Cards) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            <!-- Saldo Kas -->
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Saldo Kas Saat Ini</p>
+                    <h3 id="saldoTotal" class="text-2xl font-bold text-gray-900 mt-1">Rp 0</h3>
+                    <p class="text-xs text-gray-400 mt-1"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>Status: Ter-sinkron JSON</p>
+                </div>
+                <div class="bg-blue-100 text-blue-600 p-3.5 rounded-full">
+                    <i class="fa-solid fa-scale-balanced text-2xl"></i>
+                </div>
+            </div>
+            <!-- Kas Masuk -->
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total Kas Masuk</p>
+                    <h3 id="totalMasuk" class="text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
+                    <p id="countMasuk" class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-arrow-trend-up mr-1"></i>0 Transaksi</p>
+                </div>
+                <div class="bg-emerald-100 text-emerald-600 p-3.5 rounded-full">
+                    <i class="fa-solid fa-arrow-down-long text-2xl"></i>
+                </div>
+            </div>
+            <!-- Kas Keluar -->
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Total Kas Keluar</p>
+                    <h3 id="totalKeluar" class="text-2xl font-bold text-rose-600 mt-1">Rp 0</h3>
+                    <p id="countKeluar" class="text-xs text-rose-600 font-medium mt-1"><i class="fa-solid fa-arrow-trend-down mr-1"></i>0 Transaksi</p>
+                </div>
+                <div class="bg-rose-100 text-rose-600 p-3.5 rounded-full">
+                    <i class="fa-solid fa-arrow-up-long text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konten Utama: Form + Tabel -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Panel Form Input / Edit -->
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+                    <h2 id="formTitle" class="text-lg font-bold text-gray-900">Tambah Transaksi</h2>
+                    <span id="formBadge" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Baru</span>
+                </div>
+                
+                <form id="kasForm" onsubmit="simpanTransaksi(event)" class="space-y-4">
+                    <input type="hidden" id="transaksiId">
+                    
+                    <!-- Tipe Transaksi -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Tipe Transaksi</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center justify-center p-3 border rounded-lg cursor-pointer transition hover:bg-emerald-50 focus-within:ring-2 focus-within:ring-emerald-500" id="labelMasuk">
+                                <input type="radio" name="tipe" value="masuk" checked class="sr-only" onchange="updateFormStyle()">
+                                <i class="fa-solid fa-circle-down text-emerald-500 mr-2"></i>
+                                <span class="font-medium text-sm text-gray-700">Kas Masuk</span>
+                            </label>
+                            <label class="flex items-center justify-center p-3 border rounded-lg cursor-pointer transition hover:bg-rose-50 focus-within:ring-2 focus-within:ring-rose-500" id="labelKeluar">
+                                <input type="radio" name="tipe" value="keluar" class="sr-only" onchange="updateFormStyle()">
+                                <i class="fa-solid fa-circle-up text-rose-500 mr-2"></i>
+                                <span class="font-medium text-sm text-gray-700">Kas Keluar</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal -->
+                    <div>
+                        <label for="tanggal" class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                        <input type="date" id="tanggal" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+
+                    <!-- Kategori -->
+                    <div>
+                        <label for="kategori" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                        <select id="kategori" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            <option value="">Pilih Kategori</option>
+                            <optgroup label="Kas Masuk">
+                                <option value="Penjualan">Penjualan Produk</option>
+                                <option value="Pendapatan Jasa">Pendapatan Jasa</option>
+                                <option value="Modal / Investasi">Modal / Investasi</option>
+                                <option value="Pendapatan Lainnya">Pendapatan Lainnya</option>
+                            </optgroup>
+                            <optgroup label="Kas Keluar">
+                                <option value="Operasional">Operasional Kantor</option>
+                                <option value="Gaji Karyawan">Gaji Karyawan</option>
+                                <option value="Pembelian Bahan">Pembelian Bahan / Stok</option>
+                                <option value="Utilitas / Listrik / Internet">Utilitas / Listrik / Internet</option>
+                                <option value="Pemasaran / Iklan">Pemasaran / Iklan</option>
+                                <option value="Biaya Lainnya">Biaya Lainnya</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Jumlah (Rupiah) -->
+                    <div>
+                        <label for="jumlah" class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label>
+                        <input type="number" id="jumlah" min="1" required placeholder="Contoh: 150000" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+
+                    <!-- Keterangan -->
+                    <div>
+                        <label for="keterangan" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+                        <textarea id="keterangan" rows="3" placeholder="Deskripsi transaksi..." class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="flex space-x-2 pt-2">
+                        <button type="submit" id="btnSubmit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition text-sm">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan
+                        </button>
+                        <button type="button" id="btnBatal" onclick="resetForm()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition text-sm">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabel & Daftar Transaksi -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
+                <!-- Filter & Search Bar -->
+                <div class="p-5 border-b border-gray-100 flex flex-col sm:flex-row gap-3 items-center justify-between bg-gray-50">
+                    <div class="relative w-full sm:w-64">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
+                        <input type="text" id="cariKeyword" oninput="muatData()" placeholder="Cari keterangan..." class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <select id="filterTipe" onchange="muatData()" class="border border-gray-300 rounded-lg text-sm p-2 focus:ring-2 focus:ring-blue-500 outline-none transition w-1/2 sm:w-auto bg-white">
+                            <option value="semua">Semua Tipe</option>
+                            <option value="masuk">Kas Masuk</option>
+                            <option value="keluar">Kas Keluar</option>
+                        </select>
+                        <select id="filterKategori" onchange="muatData()" class="border border-gray-300 rounded-lg text-sm p-2 focus:ring-2 focus:ring-blue-500 outline-none transition w-1/2 sm:w-auto bg-white">
+                            <option value="semua">Semua Kategori</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="overflow-x-auto flex-grow">
+                    <table class="min-w-full divide-y divide-gray-200 text-left">
+                        <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th scope="col" class="px-6 py-3.5">Tanggal</th>
+                                <th scope="col" class="px-6 py-3.5">Tipe</th>
+                                <th scope="col" class="px-6 py-3.5">Kategori</th>
+                                <th scope="col" class="px-6 py-3.5">Keterangan</th>
+                                <th scope="col" class="px-6 py-3.5 text-right">Jumlah</th>
+                                <th scope="col" class="px-6 py-3.5 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelTransaksi" class="bg-white divide-y divide-gray-100 text-sm">
+                            <!-- Baris data akan dirender oleh JavaScript -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Kondisi jika data kosong -->
+                    <div id="noDataView" class="hidden text-center py-12 px-4">
+                        <div class="text-gray-300 text-5xl mb-3">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <p class="text-gray-500 font-medium">Belum ada transaksi</p>
+                        <p class="text-gray-400 text-xs mt-1">Gunakan form di samping untuk mencatat kas masuk atau keluar.</p>
+                    </div>
+                </div>
+
+                <!-- Footer Tabel -->
+                <div class="p-4 border-t border-gray-100 bg-gray-50 text-xs text-gray-500 flex justify-between items-center">
+                    <span id="totalDataLabel">Total: 0 transaksi</span>
+                    <span>Penyimpanan: JSON LocalStorage</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm">
+        <span id="toastIcon"></span>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- JavaScript Aplikasi -->
+    <script>
+        // Array utama penampung transaksi
+        let transaksiList = [];
+
+        // Inisialisasi awal
+        window.addEventListener('DOMContentLoaded', () => {
+            // Ambil data dari LocalStorage
+            const storedData = localStorage.getItem('kas_data_json');
+            if (storedData) {
+                try {
+                    transaksiList = JSON.parse(storedData);
+                } catch (e) {
+                    console.error("Gagal membaca JSON", e);
+                    transaksiList = [];
+                }
+            } else {
+                // Contoh data awal jika kosong
+                transaksiList = [
+                    { id: "1", tanggal: "2026-12-08", tipe: "masuk", kategori: "Penjualan", jumlah: 5200000, keterangan: "Pembayaran Pesanan #1042" },
+                    { id: "2", tanggal: "2026-12-07", tipe: "keluar", kategori: "Operasional", jumlah: 1450000, keterangan: "Biaya Listrik & Internet Kantor" },
+                    { id: "3", tanggal: "2026-12-06", tipe: "masuk", kategori: "Pendapatan Jasa", jumlah: 3500000, keterangan: "DP Proyek Web App" },
+                    { id: "4", tanggal: "2026-12-05", tipe: "keluar", kategori: "Pembelian Bahan", jumlah: 2800000, keterangan: "Restock bahan baku & ATK" }
+                ];
+                simpanKeStorage();
+            }
+
+            // Set input tanggal ke hari ini
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+            
+            updateFormStyle();
+            isiFilterKategori();
+            muatData();
+        });
+
+        // Simpan ke LocalStorage
+        function simpanKeStorage() {
+            localStorage.setItem('kas_data_json', JSON.stringify(transaksiList));
+        }
+
+        // Format Rupiah
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+
+        // Format Tanggal Indonesia
+        function formatTanggalIndo(dateStr) {
+            if (!dateStr) return '';
+            const opsi = { day: '2-digit', month: 'short', year: 'numeric' };
+            return new Date(dateStr).toLocaleDateString('id-ID', opsi);
+        }
+
+        // Update tampilan radio button tipe transaksi
+        function updateFormStyle() {
+            const tipe = document.querySelector('input[name="tipe"]:checked').value;
+            const labelMasuk = document.getElementById('labelMasuk');
+            const labelKeluar = document.getElementById('labelKeluar');
+
+            if (tipe === 'masuk') {
+                labelMasuk.className = "flex items-center justify-center p-3 border border-emerald-500 bg-emerald-50 rounded-lg cursor-pointer transition text-emerald-700 font-semibold";
+                labelKeluar.className = "flex items-center justify-center p-3 border border-gray-200 bg-white rounded-lg cursor-pointer transition text-gray-500 hover:bg-gray-50";
+            } else {
+                labelKeluar.className = "flex items-center justify-center p-3 border border-rose-500 bg-rose-50 rounded-lg cursor-pointer transition text-rose-700 font-semibold";
+                labelMasuk.className = "flex items-center justify-center p-3 border border-gray-200 bg-white rounded-lg cursor-pointer transition text-gray-500 hover:bg-gray-50";
+            }
+        }
+
+        // Mengisi dropdown kategori unik pada filter
+        function isiFilterKategori() {
+            const filterKat = document.getElementById('filterKategori');
+            const kategoriUnik = [...new Set(transaksiList.map(t => t.kategori))].sort();
+            
+            filterKat.innerHTML = '<option value="semua">Semua Kategori</option>';
+            kategoriUnik.forEach(kat => {
+                if(kat) {
+                    const opt = document.createElement('option');
+                    opt.value = kat;
+                    opt.textContent = kat;
+                    filterKat.appendChild(opt);
+                }
+            });
+        }
+
+        // Menghitung & Mengupdate Statistik KPI
+        function hitungStatistik() {
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+            let countMasuk = 0;
+            let countKeluar = 0;
+
+            transaksiList.forEach(t => {
+                if (t.tipe === 'masuk') {
+                    totalMasuk += Number(t.jumlah);
+                    countMasuk++;
+                } else {
+                    totalKeluar += Number(t.jumlah);
+                    countKeluar++;
+                }
+            });
+
+            const saldo = totalMasuk - totalKeluar;
+
+            document.getElementById('saldoTotal').textContent = formatRupiah(saldo);
+            document.getElementById('totalMasuk').textContent = formatRupiah(totalMasuk);
+            document.getElementById('totalKeluar').textContent = formatRupiah(totalKeluar);
+            document.getElementById('countMasuk').innerHTML = `<i class="fa-solid fa-arrow-trend-up mr-1"></i>${countMasuk} Transaksi`;
+            document.getElementById('countKeluar').innerHTML = `<i class="fa-solid fa-arrow-trend-down mr-1"></i>${countKeluar} Transaksi`;
+
+            // Atur warna saldo jika minus
+            const saldoEl = document.getElementById('saldoTotal');
+            if (saldo < 0) {
+                saldoEl.className = "text-2xl font-bold text-rose-600 mt-1";
+            } else {
+                saldoEl.className = "text-2xl font-bold text-gray-900 mt-1";
+            }
+        }
+
+        // Render data ke tabel
+        function muatData() {
+            hitungStatistik();
+            
+            const keyword = document.getElementById('cariKeyword').value.toLowerCase();
+            const filterTipe = document.getElementById('filterTipe').value;
+            const filterKat = document.getElementById('filterKategori').value;
+
+            // Filter data
+            const dataFiltered = transaksiList.filter(t => {
+                const cocokKeyword = (t.keterangan || '').toLowerCase().includes(keyword) || 
+                                     (t.kategori || '').toLowerCase().includes(keyword);
+                const cocokTipe = filterTipe === 'semua' || t.tipe === filterTipe;
+                const cocokKat = filterKat === 'semua' || t.kategori === filterKat;
+                return cocokKeyword && cocokTipe && cocokKat;
+            });
+
+            // Urutkan berdasarkan tanggal terbaru
+            dataFiltered.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            const tbody = document.getElementById('tabelTransaksi');
+            const noDataView = document.getElementById('noDataView');
+            tbody.innerHTML = '';
+
+            if (dataFiltered.length === 0) {
+                noDataView.classList.remove('hidden');
+                document.getElementById('totalDataLabel').textContent = "Total: 0 transaksi";
+                return;
+            } else {
+                noDataView.classList.add('hidden');
+            }
+
+            dataFiltered.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50 transition border-b border-gray-100";
+
+                const badgeTipe = t.tipe === 'masuk' 
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"><i class="fa-solid fa-circle-down text-[10px] mr-1"></i> Masuk</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700"><i class="fa-solid fa-circle-up text-[10px] mr-1"></i> Keluar</span>`;
+
+                const warnaJumlah = t.tipe === 'masuk' ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+                const prefixJumlah = t.tipe === 'masuk' ? '+' : '-';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-gray-600 text-xs font-medium">${formatTanggalIndo(t.tanggal)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${badgeTipe}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-gray-700 font-medium text-xs">${t.kategori}</td>
+                    <td class="px-6 py-4 text-gray-600 max-w-xs truncate" title="${t.keterangan || '-'}">${t.keterangan || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right ${warnaJumlah}">${prefixJumlah} ${formatRupiah(t.jumlah).replace('Rp', 'Rp ')}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center space-x-1.5">
+                        <button onclick="editTransaksi('${t.id}')" title="Edit" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="hapusTransaksi('${t.id}')" title="Hapus" class="text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 p-1.5 rounded transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('totalDataLabel').textContent = `Menampilkan ${dataFiltered.length} dari ${transaksiList.length} transaksi`;
+        }
+
+        // Simpan Transaksi (Tambah / Edit)
+        function simpanTransaksi(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('transaksiId').value;
+            const tipe = document.querySelector('input[name="tipe"]:checked').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const kategori = document.getElementById('kategori').value;
+            const jumlah = Math.abs(parseInt(document.getElementById('jumlah').value));
+            const keterangan = document.getElementById('keterangan').value;
+
+            if (!tanggal || !kategori || isNaN(jumlah) || jumlah <= 0) {
+                showToast("Lengkapi semua field dengan benar!", "error");
+                return;
+            }
+
+            if (id) {
+                // Edit transaksi yang ada
+                const index = transaksiList.findIndex(t => t.id === id);
+                if (index !== -1) {
+                    transaksiList[index] = { id, tipe, tanggal, kategori, jumlah, keterangan };
+                    showToast("Transaksi berhasil diperbarui!", "success");
+                }
+            } else {
+                // Tambah transaksi baru
+                const baru = {
+                    id: Date.now().toString(),
+                    tipe,
+                    tanggal,
+                    kategori,
+                    jumlah,
+                    keterangan
+                };
+                transaksiList.push(baru);
+                showToast("Transaksi baru berhasil ditambahkan!", "success");
+            }
+
+            simpanKeStorage();
+            resetForm();
+            isiFilterKategori();
+            muatData();
+        }
+
+        // Mengisi form untuk edit
+        function editTransaksi(id) {
+            const t = transaksiList.find(item => item.id === id);
+            if (!t) return;
+
+            document.getElementById('formTitle').textContent = "Edit Transaksi";
+            document.getElementById('formBadge').textContent = "Mode Edit";
+            document.getElementById('formBadge').className = "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded";
+
+            document.getElementById('transaksiId').value = t.id;
+            document.querySelector(`input[name="tipe"][value="${t.tipe}"]`).checked = true;
+            document.getElementById('tanggal').value = t.tanggal;
+            document.getElementById('kategori').value = t.kategori;
+            document.getElementById('jumlah').value = t.jumlah;
+            document.getElementById('keterangan').value = t.keterangan || '';
+
+            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Simpan Perubahan';
+            document.getElementById('btnBatal').classList.remove('hidden');
+
+            updateFormStyle();
+            
+            // Scroll otomatis ke form jika di layar kecil
+            document.getElementById('kasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Hapus Transaksi
+        function hapusTransaksi(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus transaksi ini?")) {
+                transaksiList = transaksiList.filter(t => t.id !== id);
+                simpanKeStorage();
+                isiFilterKategori();
+                muatData();
+                showToast("Transaksi berhasil dihapus.", "warning");
+                if (document.getElementById('transaksiId').value === id) {
+                    resetForm();
+                }
+            }
+        }
+
+        // Reset Form ke default
+        function resetForm() {
+            document.getElementById('formTitle').textContent = "Tambah Transaksi";
+            document.getElementById('formBadge').textContent = "Baru";
+            document.getElementById('formBadge').className = "bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded";
+
+            document.getElementById('transaksiId').value = '';
+            document.getElementById('kasForm').reset();
+            document.querySelector('input[name="tipe"][value="masuk"]').checked = true;
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+
+            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan';
+            document.getElementById('btnBatal').classList.add('hidden');
+
+            updateFormStyle();
+        }
+
+        // Ekspor ke file JSON (Download)
+        function eksporJSON() {
+            const dataStr = JSON.stringify(transaksiList, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            
+            const timestamp = new Date().toISOString().split('T')[0];
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `kas_kasku_${timestamp}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+            showToast("File JSON berhasil diunduh!", "success");
+        }
+
+        // Impor dari file JSON (Upload)
+        function imporJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        // Validasi sederhana struktur data
+                        const valid = importedData.every(item => item.id && item.tipe && item.tanggal && item.kategori && item.jumlah !== undefined);
+                        if (valid) {
+                            if (confirm(`Berhasil membaca ${importedData.length} data. Apakah Anda ingin menimpa data kas saat ini?`)) {
+                                transaksiList = importedData;
+                                simpanKeStorage();
+                                isiFilterKategori();
+                                muatData();
+                                showToast("Data JSON berhasil diimpor!", "success");
+                            }
+                        } else {
+                            showToast("Format JSON tidak valid atau struktur tidak cocok!", "error");
+                        }
+                    } else {
+                        showToast("File JSON harus berupa array data!", "error");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file JSON!", "error");
+                }
+                event.target.value = ''; // reset file input
+            };
+            reader.readAsText(file);
+        }
+
+        // Toast Notification Helper
+        function showToast(pesan, tipe = "success") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+
+            text.textContent = pesan;
+
+            if (tipe === "success") {
+                toast.className = "fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i>';
+            } else if (tipe === "warning") {
+                toast.className = "fixed bottom-5 right-5 bg-amber-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i>';
+            } else {
+                toast.className = "fixed bottom-5 right-5 bg-rose-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-lg"></i>';
+            }
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm";
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
