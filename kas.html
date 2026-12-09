@@ -37,16 +37,21 @@
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3">
-                <!-- Impor / Unggah JSON -->
+                <!-- Impor JSON -->
                 <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
                     <i class="fa-solid fa-file-import"></i>
                     <span class="hidden sm:inline">Impor JSON</span>
                     <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="imporJSON(event)">
                 </label>
-                <!-- Ekspor / Unduh JSON -->
+                <!-- Ekspor JSON -->
                 <button onclick="eksporJSON()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
                     <i class="fa-solid fa-file-export"></i>
                     <span class="hidden sm:inline">Ekspor JSON</span>
+                </button>
+                <!-- Hapus Semua Data -->
+                <button onclick="hapusSemuaData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition" title="Hapus seluruh data kas">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden sm:inline">Reset Semua</span>
                 </button>
             </div>
         </div>
@@ -410,10 +415,10 @@
                     <td class="px-6 py-4 text-gray-600 max-w-xs truncate" title="${t.keterangan || '-'}">${t.keterangan || '-'}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right ${warnaJumlah}">${prefixJumlah} ${formatRupiah(t.jumlah).replace('Rp', 'Rp ')}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-center space-x-1.5">
-                        <button onclick="editTransaksi('${t.id}')" title="Edit" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition">
+                        <button onclick="editTransaksi('${t.id}')" title="Edit Transaksi" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
-                        <button onclick="hapusTransaksi('${t.id}')" title="Hapus" class="text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 p-1.5 rounded transition">
+                        <button onclick="hapusTransaksi('${t.id}')" title="Hapus Transaksi" class="text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 p-1.5 rounded transition">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </td>
@@ -492,16 +497,40 @@
             document.getElementById('kasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        // Hapus Transaksi
+        // HAPUS SATU TRANSAKSI
         function hapusTransaksi(id) {
-            if (confirm("Apakah Anda yakin ingin menghapus transaksi ini?")) {
-                transaksiList = transaksiList.filter(t => t.id !== id);
+            const t = transaksiList.find(item => item.id === id);
+            const rincian = t ? `[${t.tipe.toUpperCase()}] ${t.kategori} - ${formatRupiah(t.jumlah)}` : '';
+
+            if (confirm(`Apakah Anda yakin ingin menghapus transaksi ini?\n${rincian}`)) {
+                transaksiList = transaksiList.filter(item => item.id !== id);
                 simpanKeStorage();
                 isiFilterKategori();
                 muatData();
                 showToast("Transaksi berhasil dihapus.", "warning");
                 if (document.getElementById('transaksiId').value === id) {
                     resetForm();
+                }
+            }
+        }
+
+        // HAPUS SEMUA DATA (RESET)
+        function hapusSemuaData() {
+            if (transaksiList.length === 0) {
+                showToast("Tidak ada data untuk dihapus.", "error");
+                return;
+            }
+
+            const konfirmasi1 = confirm("⚠️ PERINGATAN:\nApakah Anda yakin ingin MENGHAPUS SEMUA DATA transaksi?\nTindakan ini tidak bisa dibatalkan!");
+            if (konfirmasi1) {
+                const konfirmasi2 = confirm("Apakah Anda sudah mengekspor/mencadangkan data ke JSON?\nKlik OK untuk benar-benar mengosongkan semua data.");
+                if (konfirmasi2) {
+                    transaksiList = [];
+                    simpanKeStorage();
+                    isiFilterKategori();
+                    muatData();
+                    resetForm();
+                    showToast("Semua data transaksi telah berhasil dihapus!", "danger");
                 }
             }
         }
@@ -549,7 +578,6 @@
                 try {
                     const importedData = JSON.parse(e.target.result);
                     if (Array.isArray(importedData)) {
-                        // Validasi sederhana struktur data
                         const valid = importedData.every(item => item.id && item.tipe && item.tanggal && item.kategori && item.jumlah !== undefined);
                         if (valid) {
                             if (confirm(`Berhasil membaca ${importedData.length} data. Apakah Anda ingin menimpa data kas saat ini?`)) {
@@ -568,7 +596,7 @@
                 } catch (err) {
                     showToast("Gagal membaca file JSON!", "error");
                 }
-                event.target.value = ''; // reset file input
+                event.target.value = ''; 
             };
             reader.readAsText(file);
         }
@@ -587,6 +615,9 @@
             } else if (tipe === "warning") {
                 toast.className = "fixed bottom-5 right-5 bg-amber-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
                 icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i>';
+            } else if (tipe === "danger") {
+                toast.className = "fixed bottom-5 right-5 bg-rose-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-trash-can text-lg"></i>';
             } else {
                 toast.className = "fixed bottom-5 right-5 bg-rose-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
                 icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-lg"></i>';
