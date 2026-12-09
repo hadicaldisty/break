@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KasKu - Aplikasi Kas Masuk & Keluar (Cloud JSON)</title>
+    <title>KasKu - Kas Masuk & Keluar (Google Sheets Cloud via SheetDB)</title>
     <!-- Tailwind CSS & FontAwesome Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,18 +33,19 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-1.5">
-                        KasKu <span class="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-bold">MULTI PERANGKAT</span>
+                        KasKu <span class="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded font-bold">GOOGLE SHEETS</span>
                     </h1>
                     <p class="text-[11px] text-gray-500 flex items-center gap-1">
                         <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="syncText">Sinkron Cloud Database</span>
+                        <span id="syncText">Sinkron Google Sheets Cloud</span>
                     </p>
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3">
-                <!-- Refresh Manual -->
-                <button onclick="muatDataDariCloud()" title="Segarkan Data" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-2 rounded-lg text-sm transition">
+                <!-- Segarkan Data -->
+                <button onclick="muatDataDariCloud()" title="Segarkan Data" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
                     <i id="refreshIcon" class="fa-solid fa-arrows-rotate"></i>
+                    <span class="hidden sm:inline">Refresh</span>
                 </button>
                 <!-- Impor JSON -->
                 <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-1 transition">
@@ -138,7 +139,7 @@
                         <input type="date" id="tanggal" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
                     </div>
 
-                    <!-- Kategori (Hanya 2 Opsi) -->
+                    <!-- Kategori (2 Opsi) -->
                     <div>
                         <label for="kategori" class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
                         <select id="kategori" required class="w-full p-2.5 border border-gray-300 rounded-lg bg-gray-50 font-medium text-gray-800 outline-none transition">
@@ -156,13 +157,13 @@
                     <!-- Keterangan -->
                     <div>
                         <label for="keterangan" class="block text-sm font-medium text-gray-700 mb-1">Keterangan / Deskripsi</label>
-                        <textarea id="keterangan" rows="3" placeholder="Contoh: Penjualan produk, Biaya internet..." class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                        <textarea id="keterangan" rows="3" placeholder="Contoh: Penjualan produk, biaya operasional..." class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
                     </div>
 
                     <!-- Tombol Aksi -->
                     <div class="flex space-x-2 pt-2">
                         <button type="submit" id="btnSubmit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition text-sm flex items-center justify-center">
-                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke Cloud
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke Sheets
                         </button>
                         <button type="button" id="btnBatal" onclick="resetForm()" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2.5 px-4 rounded-lg transition text-sm">
                             Batal
@@ -195,7 +196,7 @@
                     <!-- Loading overlay -->
                     <div id="loadingView" class="absolute inset-0 bg-white bg-opacity-80 flex flex-col items-center justify-center z-10">
                         <i class="fa-solid fa-spinner fa-spin text-3xl text-blue-600 mb-2"></i>
-                        <p class="text-sm text-gray-500 font-medium">Sinkronisasi Cloud...</p>
+                        <p class="text-sm text-gray-500 font-medium">Sinkronisasi Google Sheets...</p>
                     </div>
 
                     <table class="min-w-full divide-y divide-gray-200 text-left">
@@ -219,16 +220,16 @@
                         <div class="text-gray-300 text-5xl mb-3">
                             <i class="fa-solid fa-folder-open"></i>
                         </div>
-                        <p class="text-gray-500 font-medium">Belum ada transaksi</p>
-                        <p class="text-gray-400 text-xs mt-1">Tambahkan transaksi pertama Anda di perangkat manapun.</p>
+                        <p class="text-gray-500 font-medium">Belum ada transaksi di cloud</p>
+                        <p class="text-gray-400 text-xs mt-1">Gunakan form di samping untuk mulai menginput data.</p>
                     </div>
                 </div>
 
                 <!-- Footer Tabel -->
                 <div class="p-4 border-t border-gray-100 bg-gray-50 text-xs text-gray-500 flex justify-between items-center">
-                    <span id="totalDataLabel">Sinkronisasi...</span>
+                    <span id="totalDataLabel">Mengambil data Google Sheets...</span>
                     <span class="flex items-center gap-1">
-                        <i class="fa-solid fa-cloud text-blue-500"></i> Cloud JSON ID: <strong id="cloudIdLabel">kasku_demo</strong>
+                        <i class="fa-solid fa-table text-emerald-600"></i> Terhubung: SheetDB API
                     </span>
                 </div>
             </div>
@@ -243,34 +244,382 @@
     </div>
 
     <!-- Script Utama -->
-<script>
-const SHEET_API_URL = "https://sheetdb.io/api/v1/d6w7y1o806fuo";
+    <script>
+        // ========================================================
+        // GANTI DENGAN SHEETDB API URL ANDA SENDIRI:
+        // ========================================================
+        const SHEETDB_API_URL = "https://sheetdb.io/api/v1/d6w7y1o806fuo"; 
+        // ========================================================
 
-// Ambil semua baris dari Google Sheet
-async function muatDariSheet() {
-    const res = await fetch(SHEET_API_URL);
-    transaksiList = await res.json();
-    muatData();
-}
+        let transaksiList = [];
 
-// Tambah baris ke Google Sheet
-async function tambahKeSheet(dataBaru) {
-    await fetch(SHEET_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: [dataBaru] })
-    });
-    muatDariSheet();
-}
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+            tipeBerubah('masuk');
+            muatDataDariCloud();
+        });
 
-// Hapus baris dari Google Sheet
-async function hapusDariSheet(id) {
-    await fetch(`${SHEET_API_URL}/id/${id}`, {
-        method: "DELETE"
-    });
-    muatDariSheet();
-}
-</script>
+        // 1. READ: Ambil Semua Data dari Google Sheets via SheetDB
+        async function muatDataDariCloud() {
+            const refreshIcon = document.getElementById('refreshIcon');
+            const loadingView = document.getElementById('loadingView');
+            if(refreshIcon) refreshIcon.classList.add('fa-spin');
+            loadingView.classList.remove('hidden');
 
+            try {
+                const response = await fetch(SHEETDB_API_URL);
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Konversi data tipe string ke format yang sesuai
+                    transaksiList = data.map(item => ({
+                        id: String(item.id),
+                        tanggal: item.tanggal,
+                        tipe: item.tipe,
+                        kategori: item.kategori,
+                        jumlah: Number(item.jumlah),
+                        keterangan: item.keterangan || ''
+                    }));
+                    
+                    document.getElementById('syncText').textContent = "Terhubung & Sinkron Google Sheets";
+                    document.getElementById('syncDot').className = "inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                } else {
+                    throw new Error("Gagal mengambil data SheetDB");
+                }
+            } catch (error) {
+                console.error("Gagal terhubung ke SheetDB:", error);
+                showToast("Gagal mengambil data dari Google Sheets. Periksa API URL Anda!", "error");
+                document.getElementById('syncText').textContent = "Gagal Sinkron Cloud";
+                document.getElementById('syncDot').className = "inline-block w-2 h-2 rounded-full bg-rose-500";
+            } finally {
+                loadingView.classList.add('hidden');
+                if(refreshIcon) refreshIcon.classList.remove('fa-spin');
+                muatData();
+            }
+        }
+
+        // 2. CREATE / UPDATE: Simpan Transaksi ke Google Sheets
+        async function simpanTransaksi(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('transaksiId').value;
+            const tipe = document.querySelector('input[name="tipe"]:checked').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const kategori = document.getElementById('kategori').value;
+            const jumlah = Math.abs(parseInt(document.getElementById('jumlah').value));
+            const keterangan = document.getElementById('keterangan').value;
+
+            if (!tanggal || !kategori || isNaN(jumlah) || jumlah <= 0) {
+                showToast("Lengkapi semua field dengan benar!", "error");
+                return;
+            }
+
+            document.getElementById('loadingView').classList.remove('hidden');
+
+            const dataBaru = { id: id || Date.now().toString(), tanggal, tipe, kategori, jumlah, keterangan };
+
+            try {
+                if (id) {
+                    // UPDATE: Edit baris yang sudah ada
+                    const res = await fetch(`${SHEETDB_API_URL}/id/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: dataBaru })
+                    });
+                    if (res.ok) {
+                        showToast("Transaksi berhasil diperbarui di Google Sheets!", "success");
+                    } else {
+                        throw new Error("Gagal mengupdate data");
+                    }
+                } else {
+                    // CREATE: Tambah baris baru
+                    const res = await fetch(SHEETDB_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: [dataBaru] })
+                    });
+                    if (res.ok) {
+                        showToast("Transaksi baru tersimpan di Google Sheets!", "success");
+                    } else {
+                        throw new Error("Gagal menyimpan data baru");
+                    }
+                }
+                resetForm();
+                await muatDataDariCloud();
+            } catch (err) {
+                console.error(err);
+                showToast("Gagal menyimpan ke Google Sheets!", "error");
+                document.getElementById('loadingView').classList.add('hidden');
+            }
+        }
+
+        // 3. DELETE: Hapus Transaksi dari Google Sheets
+        async function hapusTransaksi(id) {
+            const t = transaksiList.find(item => item.id === id);
+            if (!t) return;
+
+            if (confirm(`Hapus transaksi ini dari Google Sheets?\n\nTanggal: ${formatTanggalIndo(t.tanggal)}\nKategori: ${t.kategori}\nJumlah: ${formatRupiah(t.jumlah)}`)) {
+                document.getElementById('loadingView').classList.remove('hidden');
+                try {
+                    const res = await fetch(`${SHEETDB_API_URL}/id/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    if (res.ok) {
+                        showToast("Transaksi berhasil dihapus dari Google Sheets.", "warning");
+                        if (document.getElementById('transaksiId').value === id) {
+                            resetForm();
+                        }
+                        await muatDataDariCloud();
+                    } else {
+                        throw new Error("Gagal menghapus");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast("Gagal menghapus dari Google Sheets!", "error");
+                    document.getElementById('loadingView').classList.add('hidden');
+                }
+            }
+        }
+
+        // Edit Mode Form loader
+        function editTransaksi(id) {
+            const t = transaksiList.find(item => item.id === id);
+            if (!t) return;
+
+            document.getElementById('formTitle').textContent = "Edit Transaksi";
+            document.getElementById('formBadge').textContent = "Mode Edit";
+            document.getElementById('formBadge').className = "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded";
+
+            document.getElementById('transaksiId').value = t.id;
+            tipeBerubah(t.tipe);
+            document.getElementById('tanggal').value = t.tanggal;
+            document.getElementById('kategori').value = t.kategori;
+            document.getElementById('jumlah').value = t.jumlah;
+            document.getElementById('keterangan').value = t.keterangan || '';
+
+            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Simpan Perubahan';
+            document.getElementById('btnBatal').classList.remove('hidden');
+
+            document.getElementById('kasForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Format Rupiah & Tanggal
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+
+        function formatTanggalIndo(dateStr) {
+            if (!dateStr) return '';
+            const opsi = { day: '2-digit', month: 'short', year: 'numeric' };
+            return new Date(dateStr).toLocaleDateString('id-ID', opsi);
+        }
+
+        function tipeBerubah(tipe) {
+            const labelMasuk = document.getElementById('labelMasuk');
+            const labelKeluar = document.getElementById('labelKeluar');
+            const kategoriSelect = document.getElementById('kategori');
+
+            if (tipe === 'masuk') {
+                document.querySelector('input[name="tipe"][value="masuk"]').checked = true;
+                labelMasuk.className = "flex items-center justify-center p-3 border border-emerald-500 bg-emerald-50 rounded-lg cursor-pointer transition text-emerald-700 font-semibold";
+                labelKeluar.className = "flex items-center justify-center p-3 border border-gray-200 bg-white rounded-lg cursor-pointer transition text-gray-500 hover:bg-gray-50";
+                kategoriSelect.value = "Kas Masuk";
+            } else {
+                document.querySelector('input[name="tipe"][value="keluar"]').checked = true;
+                labelKeluar.className = "flex items-center justify-center p-3 border border-rose-500 bg-rose-50 rounded-lg cursor-pointer transition text-rose-700 font-semibold";
+                labelMasuk.className = "flex items-center justify-center p-3 border border-gray-200 bg-white rounded-lg cursor-pointer transition text-gray-500 hover:bg-gray-50";
+                kategoriSelect.value = "Kas Keluar";
+            }
+        }
+
+        function hitungStatistik() {
+            let totalMasuk = 0;
+            let totalKeluar = 0;
+            let countMasuk = 0;
+            let countKeluar = 0;
+
+            transaksiList.forEach(t => {
+                if (t.tipe === 'masuk') {
+                    totalMasuk += Number(t.jumlah);
+                    countMasuk++;
+                } else {
+                    totalKeluar += Number(t.jumlah);
+                    countKeluar++;
+                }
+            });
+
+            const saldo = totalMasuk - totalKeluar;
+
+            document.getElementById('saldoTotal').textContent = formatRupiah(saldo);
+            document.getElementById('totalMasuk').textContent = formatRupiah(totalMasuk);
+            document.getElementById('totalKeluar').textContent = formatRupiah(totalKeluar);
+            document.getElementById('countMasuk').innerHTML = `<i class="fa-solid fa-arrow-trend-up mr-1"></i>${countMasuk} Transaksi`;
+            document.getElementById('countKeluar').innerHTML = `<i class="fa-solid fa-arrow-trend-down mr-1"></i>${countKeluar} Transaksi`;
+
+            const saldoEl = document.getElementById('saldoTotal');
+            if (saldo < 0) {
+                saldoEl.className = "text-2xl font-bold text-rose-600 mt-1";
+            } else {
+                saldoEl.className = "text-2xl font-bold text-gray-900 mt-1";
+            }
+        }
+
+        function muatData() {
+            hitungStatistik();
+            
+            const keyword = document.getElementById('cariKeyword').value.toLowerCase();
+            const filterKat = document.getElementById('filterKategori').value;
+
+            const dataFiltered = transaksiList.filter(t => {
+                const cocokKeyword = (t.keterangan || '').toLowerCase().includes(keyword);
+                const cocokKat = filterKat === 'semua' || t.kategori === filterKat;
+                return cocokKeyword && cocokKat;
+            });
+
+            dataFiltered.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            const tbody = document.getElementById('tabelTransaksi');
+            const noDataView = document.getElementById('noDataView');
+            tbody.innerHTML = '';
+
+            if (dataFiltered.length === 0) {
+                noDataView.classList.remove('hidden');
+                document.getElementById('totalDataLabel').textContent = "Total: 0 transaksi";
+                return;
+            } else {
+                noDataView.classList.add('hidden');
+            }
+
+            dataFiltered.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50 transition border-b border-gray-100";
+
+                const badgeTipe = t.tipe === 'masuk' 
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700"><i class="fa-solid fa-circle-down text-[10px] mr-1"></i> Masuk</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700"><i class="fa-solid fa-circle-up text-[10px] mr-1"></i> Keluar</span>`;
+
+                const warnaJumlah = t.tipe === 'masuk' ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
+                const prefixJumlah = t.tipe === 'masuk' ? '+' : '-';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-gray-600 text-xs font-medium">${formatTanggalIndo(t.tanggal)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${badgeTipe}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-gray-700 font-medium text-xs">${t.kategori}</td>
+                    <td class="px-6 py-4 text-gray-600 max-w-xs truncate" title="${t.keterangan || '-'}">${t.keterangan || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right ${warnaJumlah}">${prefixJumlah} ${formatRupiah(t.jumlah).replace('Rp', 'Rp ')}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center space-x-1.5">
+                        <button onclick="editTransaksi('${t.id}')" title="Edit" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-1.5 rounded transition">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="hapusTransaksi('${t.id}')" title="Hapus" class="text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 p-1.5 rounded transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('totalDataLabel').textContent = `Menampilkan ${dataFiltered.length} dari ${transaksiList.length} transaksi`;
+        }
+
+        function resetForm() {
+            document.getElementById('formTitle').textContent = "Tambah Transaksi";
+            document.getElementById('formBadge').textContent = "Baru";
+            document.getElementById('formBadge').className = "bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded";
+
+            document.getElementById('transaksiId').value = '';
+            document.getElementById('kasForm').reset();
+            tipeBerubah('masuk');
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+
+            document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Simpan ke Sheets';
+            document.getElementById('btnBatal').classList.add('hidden');
+        }
+
+        // Ekspor JSON
+        function eksporJSON() {
+            if (transaksiList.length === 0) {
+                showToast("Tidak ada data untuk diekspor!", "warning");
+                return;
+            }
+            const dataStr = JSON.stringify(transaksiList, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `kasku_sheets_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("File JSON berhasil diunduh!", "success");
+        }
+
+        // Impor JSON
+        async function imporJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        if (confirm(`Impor ${importedData.length} data ke Google Sheets? (Data baru akan ditambahkan)`)) {
+                            document.getElementById('loadingView').classList.remove('hidden');
+                            
+                            // Kirim data baru ke SheetDB
+                            const res = await fetch(SHEETDB_API_URL, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ data: importedData })
+                            });
+
+                            if (res.ok) {
+                                showToast("Data berhasil diimpor ke Google Sheets!", "success");
+                                await muatDataDariCloud();
+                            } else {
+                                throw new Error("Gagal mengimpor");
+                            }
+                        }
+                    } else {
+                        showToast("Format JSON tidak valid!", "error");
+                    }
+                } catch (err) {
+                    showToast("Gagal membaca file!", "error");
+                } finally {
+                    document.getElementById('loadingView').classList.add('hidden');
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function showToast(pesan, tipe = "success") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastText');
+
+            text.textContent = pesan;
+
+            if (tipe === "success") {
+                toast.className = "fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check text-lg"></i>';
+            } else if (tipe === "warning") {
+                toast.className = "fixed bottom-5 right-5 bg-amber-500 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-circle-exclamation text-lg"></i>';
+            } else {
+                toast.className = "fixed bottom-5 right-5 bg-rose-600 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-lg"></i>';
+            }
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 z-50 text-sm";
+            }, 3000);
+        }
+    </script>
 </body>
 </html>
