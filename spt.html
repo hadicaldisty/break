@@ -108,41 +108,77 @@
             background: #94a3b8;
         }
 
-        /* Pengaturan Cetak A4 / F4 Bersih */
+        /* Pengaturan Cetak A4 / F4 Bersih & Anti-Terpotong */
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 1.4cm 1.8cm 1.4cm 1.8cm;
+                margin: 1cm 1.4cm 1cm 1.4cm;
             }
 
-            body {
+            *, *::before, *::after {
+                box-sizing: border-box !important;
+            }
+
+            html, body {
+                background: #ffffff !important;
                 background-color: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                position: static !important;
             }
 
-            /* Sembunyikan seluruh elemen UI aplikasi utama */
-            #app-shell,
-            .no-print,
-            #toast-container {
+            /* Sembunyikan seluruh sibling selain area cetak aktif */
+            body > *:not(#print-area-wrapper):not(#report-print-wrapper),
+            .no-print {
                 display: none !important;
             }
 
-            /* Tampilkan hanya area cetak yang sedang aktif */
-            #print-area-wrapper:not(.hidden),
-            #report-print-wrapper:not(.hidden) {
+            #print-area-wrapper.hidden,
+            #report-print-wrapper.hidden {
+                display: none !important;
+            }
+
+            /* Reset total pembungkus modal cetak agar mengalir alami multi-halaman */
+            html body #print-area-wrapper:not(.hidden),
+            html body #report-print-wrapper:not(.hidden) {
                 display: block !important;
                 position: static !important;
+                top: auto !important;
+                left: auto !important;
+                right: auto !important;
+                bottom: auto !important;
+                inset: auto !important;
                 width: 100% !important;
+                max-width: 100% !important;
                 height: auto !important;
+                min-height: 0 !important;
                 background: transparent !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 overflow: visible !important;
             }
 
-            #print-modal-content,
-            #report-modal-content {
+            html body #print-area-wrapper > div,
+            html body #report-print-wrapper > div {
+                display: block !important;
+                min-height: 0 !important;
+                height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            html body #print-modal-content,
+            html body #report-modal-content {
+                display: block !important;
                 box-shadow: none !important;
                 border: none !important;
                 width: 100% !important;
@@ -151,18 +187,133 @@
                 padding: 0 !important;
             }
 
-            #document-paper,
-            #report-document-paper {
+            html body #document-paper,
+            html body #report-document-paper {
+                display: block !important;
                 box-shadow: none !important;
+                border: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 width: 100% !important;
-                min-height: auto !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                height: auto !important;
+                font-size: 11pt !important;
+                line-height: 1.35 !important;
+                overflow-wrap: break-word !important;
+                word-wrap: break-word !important;
+            }
+
+            /* Pastikan Kop Surat pas di lebar kertas tanpa terpotong */
+            html body #document-paper #print-kop-logo {
+                width: 68px !important;
+                height: 68px !important;
+            }
+
+            html body #document-paper #print-kop-logo img {
+                width: 68px !important;
+                max-width: 68px !important;
+                height: auto !important;
+            }
+
+            html body #document-paper #print-kop-instansi-induk {
+                font-size: 12pt !important;
+            }
+
+            html body #document-paper #print-kop-instansi-nama {
+                font-size: 14.5pt !important;
+            }
+
+            html body #document-paper #print-kop-alamat {
+                font-size: 9pt !important;
+            }
+
+            html body #document-paper #print-kop-kontak {
+                font-size: 8.5pt !important;
+            }
+
+            /* Kompakkan jarak vertikal judul & paragraf agar 1 halaman muat utuh */
+            html body #document-paper .mb-6 {
+                margin-bottom: 12px !important;
+            }
+
+            html body #document-paper .mb-4 {
+                margin-bottom: 8px !important;
+            }
+
+            html body #document-paper .my-4 {
+                margin-top: 8px !important;
+                margin-bottom: 8px !important;
+            }
+
+            html body #document-paper .mb-8 {
+                margin-bottom: 14px !important;
+            }
+
+            /* Pastikan tabel tidak melebar melebihi kertas */
+            html body #document-paper table,
+            html body #report-document-paper table {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            /* Hindari baris tabel terpotong di tengah pergantian halaman */
+            html body #document-paper tr,
+            html body #report-document-paper tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            html body #document-paper thead,
+            html body #report-document-paper thead {
+                display: table-header-group !important;
+            }
+
+            /* Blok Paraf Hirarki & Tanda Tangan selalu utuh berdampingan */
+            html body #print-signature-row {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                align-items: flex-end !important;
+                justify-content: space-between !important;
+                gap: 12px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+                margin-top: 12px !important;
+            }
+
+            html body #print-paraf-hirarki-box {
+                width: 195px !important;
+                max-width: 195px !important;
+                flex: 0 0 195px !important;
+            }
+
+            html body #print-ttd-box {
+                width: 250px !important;
+                max-width: 250px !important;
+                flex: 0 0 250px !important;
+                margin-left: auto !important;
+            }
+
+            html body #print-ttd-box .h-20 {
+                height: 58px !important;
+            }
+
+            html body #report-signature-row {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                justify-content: space-between !important;
+                align-items: flex-start !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
 
             .paraf-hirarki-table {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
     </style>
@@ -672,7 +823,7 @@
                         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                         <span>Ubah Kop Surat</span>
                     </button>
-                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
+                    <button type="button" onclick="triggerCleanPrint()" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>Cetak Dokumen</span>
                     </button>
@@ -692,7 +843,7 @@
                             <div id="print-kop-logo" class="w-20 h-20 shrink-0 flex items-center justify-center">
                                 <img
                                     src="https://bkd.kalselprov.go.id/uploads/settings/1779675170_55fb4b4c7d7e8f25cb29.png"
-                                    style="width:100px"
+                                    class="w-20 h-auto object-contain"
                                     alt="Logo"
                                 >
                             </div>
@@ -809,7 +960,7 @@
                         </div>
 
                         <!-- Kolom Kanan: Tanda Tangan Kepala Badan Kepegawaian Daerah / Pejabat -->
-                        <div class="w-[290px] ml-auto shrink-0 text-left">
+                        <div id="print-ttd-box" class="w-[275px] ml-auto shrink-0 text-left">
                             <table class="w-full border-collapse mb-2">
                                 <tr>
                                     <td class="w-[115px]">Ditetapkan di</td>
@@ -1346,7 +1497,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-colors">
+                    <button onclick="triggerCleanPrint()" class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-colors">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>Cetak / Simpan PDF</span>
                     </button>
@@ -1388,7 +1539,7 @@
                         </tbody>
                     </table>
 
-                    <div class="flex justify-between items-start text-[10pt] mt-6">
+                    <div id="report-signature-row" class="flex justify-between items-start text-[10pt] mt-6">
                         <div>
                             <p><strong>Ringkasan Rekapitulasi:</strong></p>
                             <p id="rep-summary-text">Total 0 Dokumen SPT (0 Penugasan Pegawai)</p>
@@ -2618,7 +2769,50 @@
             showToast('Pengaturan Kop Surat & Paraf Hirarki berhasil diperbarui.', 'success');
         }
 
+        // Fungsi Cetak Bersih (Mencegah pemotongan oleh modal/overflow/Tailwind CDN)
+        function triggerCleanPrint() {
+            const prevOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'visible';
+            window.print();
+            setTimeout(() => {
+                const anyOpen = [
+                    'modal-form', 'print-area-wrapper', 'modal-api', 'modal-guide', 
+                    'modal-kop', 'modal-delete', 'modal-pegawai-form', 
+                    'modal-import-pegawai', 'modal-export', 'report-print-wrapper'
+                ].some(id => !document.getElementById(id).classList.contains('hidden'));
+                document.body.style.overflow = anyOpen ? 'hidden' : prevOverflow;
+            }, 300);
+        }
+
+        window.addEventListener('beforeprint', () => {
+            document.body.style.overflow = 'visible';
+            document.documentElement.style.overflow = 'visible';
+        });
+
+        window.addEventListener('afterprint', () => {
+            const anyOpen = [
+                'modal-form', 'print-area-wrapper', 'modal-api', 'modal-guide', 
+                'modal-kop', 'modal-delete', 'modal-pegawai-form', 
+                'modal-import-pegawai', 'modal-export', 'report-print-wrapper'
+            ].some(id => !document.getElementById(id).classList.contains('hidden'));
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+            document.documentElement.style.overflow = '';
+        });
+
+        function setPrintPageOrientation(orientation = 'portrait') {
+            let styleEl = document.getElementById('dynamic-print-page-style');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'dynamic-print-page-style';
+                document.head.appendChild(styleEl);
+            }
+            styleEl.textContent = orientation === 'landscape'
+                ? '@media print { @page { size: A4 landscape; margin: 1cm 1.2cm; } }'
+                : '@media print { @page { size: A4 portrait; margin: 1cm 1.4cm; } }';
+        }
+
         function openPrintPreview(id) {
+            setPrintPageOrientation('portrait');
             const item = state.records.find(r => String(r.id) === String(id));
             if (!item) return;
 
@@ -3292,6 +3486,7 @@
         }
 
         function openReportPrintPreview() {
+            setPrintPageOrientation('landscape');
             const filtered = getFilteredExportData();
             if (filtered.length === 0) {
                 showToast('Tidak ada data SPT yang sesuai filter untuk dicetak.', 'warning');
