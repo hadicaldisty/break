@@ -269,6 +269,19 @@
                 display: table-header-group !important;
             }
 
+
+            /* Mulai bagian penutup ("Demikian Surat Perintah Tugas ini diberikan kepada...") di halaman baru saat dokumen > 2 halaman */
+            html body #document-paper.multi-page-closing #print-closing-paragraph {
+                break-before: page !important;
+                page-break-before: always !important;
+                margin-top: 0 !important;
+            }
+
+            html body #document-paper #print-closing-paragraph {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
             /* Blok Paraf Hirarki & Tanda Tangan selalu utuh berdampingan */
             html body #print-signature-row {
                 display: flex !important;
@@ -930,7 +943,7 @@
                     </table>
 
                     <!-- PENUTUP -->
-                    <p class="text-justify indent-8 mb-8">
+                    <p id="print-closing-paragraph" class="text-justify indent-8 mb-8">
                         Demikian Surat Perintah Tugas ini diberikan kepada yang bersangkutan untuk dilaksanakan dengan penuh tanggung jawab dan melaporkan hasilnya setelah selesai menjalankan tugas.
                     </p>
 
@@ -2769,8 +2782,20 @@
             showToast('Pengaturan Kop Surat & Paraf Hirarki berhasil diperbarui.', 'success');
         }
 
+        // Evaluasi otomatis apakah dokumen SPT melebihi 2 halaman cetak A4
+        function evaluateMultiPageClosingBreak() {
+            const paper = document.getElementById('document-paper');
+            if (!paper) return;
+            // Tinggi area cetak efektif A4 portrait (297mm - 2cm margin) ~ 1045px pada 96dpi; 2 halaman ~ 2090px
+            const twoPagesThresholdPx = 1950;
+            const currentHeight = paper.scrollHeight;
+            const isOverTwoPages = currentHeight > twoPagesThresholdPx;
+            paper.classList.toggle('multi-page-closing', isOverTwoPages);
+        }
+
         // Fungsi Cetak Bersih (Mencegah pemotongan oleh modal/overflow/Tailwind CDN)
         function triggerCleanPrint() {
+            evaluateMultiPageClosingBreak();
             const prevOverflow = document.body.style.overflow;
             document.body.style.overflow = 'visible';
             window.print();
@@ -2785,6 +2810,7 @@
         }
 
         window.addEventListener('beforeprint', () => {
+            evaluateMultiPageClosingBreak();
             document.body.style.overflow = 'visible';
             document.documentElement.style.overflow = 'visible';
         });
@@ -2925,6 +2951,7 @@
             document.getElementById('print-nip-pejabat').textContent = item.nip_pejabat || '-';
 
             openModal('print-area-wrapper');
+            setTimeout(evaluateMultiPageClosingBreak, 60);
         }
 
         // =====================================================================
