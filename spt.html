@@ -391,7 +391,7 @@
                     <div>
                         <h3 class="text-sm font-semibold text-amber-900">Anda sedang menggunakan Mode Simulasi / Demo Lokal</h3>
                         <p class="text-xs sm:text-sm text-amber-700 mt-0.5">
-                            URL API SheetDB.io belum diatur. Seluruh fitur SPT Multi-Personil, Master Pegawai, Import/Export Laporan tetap berjalan normal menggunakan penyimpanan browser lokal.
+                            URL API SheetDB.io belum diatur. Seluruh fitur SPT Multi-Personil, Master Pegawai, Import/Export Laporan berjalan selama sesi aktif tanpa penyimpanan browser lokal atau format JSON.
                         </p>
                     </div>
                 </div>
@@ -779,17 +779,17 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan Pejabat <span class="text-red-500">*</span></label>
-                                <input type="text" id="field-jabatan_pejabat" required value="Kepala Badan Kepegawaian Daerah"
+                                <input type="text" id="field-jabatan_pejabat" required placeholder="Contoh: Kepala Badan Kepegawaian Daerah"
                                     class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pejabat <span class="text-red-500">*</span></label>
-                                <input type="text" id="field-pejabat_penandatangan" required value="NORYADI, S.E, M.Si"
+                                <input type="text" id="field-pejabat_penandatangan" required placeholder="NORYADI, S.E, M.Si"
                                     class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Pejabat <span class="text-red-500">*</span></label>
-                                <input type="text" id="field-nip_pejabat" required value="19720810 199803 1 002"
+                                <input type="text" id="field-nip_pejabat" required placeholder="Contoh: 19720810 199803 1 002"
                                     class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
@@ -1118,8 +1118,8 @@
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">tanggal_spt</td><td class="py-2 px-3">YYYY-MM-DD</td><td class="py-2 px-3">Tanggal penetapan surat</td></tr>
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">nama_pegawai</td><td class="py-2 px-3">Teks</td><td class="py-2 px-3">Ringkasan nama personil utama (misal: Ahmad Fauzi, dkk.)</td></tr>
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">nip / pangkat_golongan / jabatan</td><td class="py-2 px-3">Teks</td><td class="py-2 px-3">Identitas personil pertama (kompatibilitas mundur)</td></tr>
-                                <tr class="bg-blue-50/60"><td class="py-2 px-3 font-mono font-bold text-indigo-700">pegawai_list</td><td class="py-2 px-3">JSON Array String</td><td class="py-2 px-3">Menyimpan seluruh daftar pegawai multi-personil dalam 1 SPT</td></tr>
-                                <tr class="bg-emerald-50/60"><td class="py-2 px-3 font-mono font-bold text-emerald-700">dasar &amp; dasar_list</td><td class="py-2 px-3">Teks &amp; JSON Array</td><td class="py-2 px-3"><code>dasar</code> menyimpan ringkasan teks; <code>dasar_list</code> menyimpan array daftar dasar (&gt;1 dasar)</td></tr>
+                                <tr class="bg-blue-50/60"><td class="py-2 px-3 font-mono font-bold text-indigo-700">pegawai_list</td><td class="py-2 px-3">Teks Terpisah (<code>||</code>)</td><td class="py-2 px-3">Menyimpan seluruh daftar pegawai multi-personil dalam 1 SPT</td></tr>
+                                <tr class="bg-emerald-50/60"><td class="py-2 px-3 font-mono font-bold text-emerald-700">dasar &amp; dasar_list</td><td class="py-2 px-3">Teks &amp; Daftar Terpisah</td><td class="py-2 px-3"><code>dasar</code> menyimpan ringkasan teks; <code>dasar_list</code> menyimpan daftar dasar terpisah <code>||</code> (&gt;1 dasar)</td></tr>
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">dasar_surat</td><td class="py-2 px-3">Teks Panjang</td><td class="py-2 px-3">Kolom cadangan/kompatibilitas teks dasar surat</td></tr>
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">maksud_tugas</td><td class="py-2 px-3">Teks Panjang</td><td class="py-2 px-3">Uraian kegiatan yang dilaksanakan</td></tr>
                                 <tr><td class="py-2 px-3 font-mono font-semibold text-blue-700">tempat_tujuan</td><td class="py-2 px-3">Teks</td><td class="py-2 px-3">Lokasi / instansi / kota tujuan tugas</td></tr>
@@ -1575,12 +1575,12 @@
     <!-- ===================================================================== -->
     <script>
         // Kunci Penyimpanan LocalStorage
-        const STORAGE_KEYS = {
-            API_URL: 'espt_sheetdb_api_url',
-            SYNC_PEGAWAI: 'espt_sheetdb_sync_pegawai',
-            DEMO_DATA: 'espt_demo_records',
-            PEGAWAI_DATA: 'espt_master_pegawai_records',
-            KOP_CONFIG: 'espt_kop_surat_config'
+        const runtimeStore = {
+            apiUrl: '',
+            syncPegawai: false,
+            demoRecords: null,
+            pegawaiRecords: null,
+            kopConfig: null
         };
 
         // Konfigurasi Kop Surat & Paraf Hirarki Default
@@ -1635,26 +1635,9 @@
                 nip: '19880415 201503 1 004',
                 pangkat_golongan: 'Penata Tk. I (III/d)',
                 jabatan: 'Kepala Seksi Infrastruktur Jaringan',
-                pegawai_list: JSON.stringify([
-                    {
-                        nama_pegawai: 'Ahmad Fauzi, S.Kom., M.T.',
-                        nip: '19880415 201503 1 004',
-                        pangkat_golongan: 'Penata Tk. I (III/d)',
-                        jabatan: 'Kepala Seksi Infrastruktur Jaringan'
-                    },
-                    {
-                        nama_pegawai: 'Muhammad Rizky Pratama, S.T.',
-                        nip: '19940211 202012 1 006',
-                        pangkat_golongan: 'Penata Muda Tk. I (III/b)',
-                        jabatan: 'Pranata Komputer Ahli Pertama'
-                    }
-                ]),
+                pegawai_list: 'Ahmad Fauzi, S.Kom., M.T. :: 19880415 201503 1 004 :: Penata Tk. I (III/d) :: Kepala Seksi Infrastruktur Jaringan || Muhammad Rizky Pratama, S.T. :: 19940211 202012 1 006 :: Penata Muda Tk. I (III/b) :: Pranata Komputer Ahli Pertama',
                 dasar: '1. Peraturan Gubernur Kalimantan Selatan tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Perangkat Daerah; 2. Surat Undangan Kementerian Komunikasi dan Digital RI Nomor B-412/KOMDIGI/11/2026 tanggal 25 November 2026 perihal Rapat Koordinasi Nasional Keamanan Siber Pemerintah Daerah; 3. Dokumen Pelaksanaan Anggaran (DPA) SKPD Tahun Anggaran 2026.',
-                dasar_list: JSON.stringify([
-                    'Peraturan Gubernur Kalimantan Selatan tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Perangkat Daerah.',
-                    'Surat Undangan Kementerian Komunikasi dan Digital RI Nomor B-412/KOMDIGI/11/2026 tanggal 25 November 2026 perihal Rapat Koordinasi Nasional Keamanan Siber Pemerintah Daerah.',
-                    'Dokumen Pelaksanaan Anggaran (DPA) SKPD Tahun Anggaran 2026.'
-                ]),
+                dasar_list: 'Peraturan Gubernur Kalimantan Selatan tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Perangkat Daerah. || Surat Undangan Kementerian Komunikasi dan Digital RI Nomor B-412/KOMDIGI/11/2026 tanggal 25 November 2026 perihal Rapat Koordinasi Nasional Keamanan Siber Pemerintah Daerah. || Dokumen Pelaksanaan Anggaran (DPA) SKPD Tahun Anggaran 2026.',
                 dasar_surat: '1. Peraturan Gubernur Kalimantan Selatan tentang Kedudukan, Susunan Organisasi, Tugas dan Fungsi serta Tata Kerja Perangkat Daerah; 2. Surat Undangan Kementerian Komunikasi dan Digital RI Nomor B-412/KOMDIGI/11/2026 tanggal 25 November 2026 perihal Rapat Koordinasi Nasional Keamanan Siber Pemerintah Daerah; 3. Dokumen Pelaksanaan Anggaran (DPA) SKPD Tahun Anggaran 2026.',
                 maksud_tugas: 'Menghadiri Rapat Koordinasi Nasional Keamanan Siber dan Penguatan CSIRT Pemerintah Daerah Tahun 2026.',
                 tempat_tujuan: 'Hotel Grand Mercure Kemayoran, Jakarta Pusat',
@@ -1676,18 +1659,9 @@
                 nip: '19910722 201801 2 009',
                 pangkat_golongan: 'Penata (III/c)',
                 jabatan: 'Pranata Humas Ahli Muda',
-                pegawai_list: JSON.stringify([
-                    {
-                        nama_pegawai: 'Siti Rahmah, S.Sos., M.AP.',
-                        nip: '19910722 201801 2 009',
-                        pangkat_golongan: 'Penata (III/c)',
-                        jabatan: 'Pranata Humas Ahli Muda'
-                    }
-                ]),
+                pegawai_list: 'Siti Rahmah, S.Sos., M.AP. :: 19910722 201801 2 009 :: Penata (III/c) :: Pranata Humas Ahli Muda',
                 dasar: 'DPA SKPD Dinas Komunikasi dan Informatika Tahun Anggaran 2026 Sub Kegiatan Pengelolaan Komunikasi Publik.',
-                dasar_list: JSON.stringify([
-                    'DPA SKPD Dinas Komunikasi dan Informatika Tahun Anggaran 2026 Sub Kegiatan Pengelolaan Komunikasi Publik.'
-                ]),
+                dasar_list: 'DPA SKPD Dinas Komunikasi dan Informatika Tahun Anggaran 2026 Sub Kegiatan Pengelolaan Komunikasi Publik.',
                 dasar_surat: 'DPA SKPD Dinas Komunikasi dan Informatika Tahun Anggaran 2026 Sub Kegiatan Pengelolaan Komunikasi Publik.',
                 maksud_tugas: 'Melaksanakan liputan dokumentasi dan publikasi kunjungan kerja pimpinan daerah serta sosialisasi layanan informasi publik.',
                 tempat_tujuan: 'Kabupaten Tanah Bumbu & Kabupaten Kotabaru',
@@ -1721,8 +1695,8 @@
 
         // State Aplikasi
         let state = {
-            apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
-            syncPegawaiSheet: localStorage.getItem(STORAGE_KEYS.SYNC_PEGAWAI) === 'true',
+            apiUrl: runtimeStore.apiUrl || '',
+            syncPegawaiSheet: Boolean(runtimeStore.syncPegawai),
             records: [],
             filteredRecords: [],
             pegawaiList: [],
@@ -1761,21 +1735,51 @@
 
         // =====================================================================
         // HELPER PARSING MULTI-PERSONIL & MULTI-DASAR DARI RECORD SPT
+
+        function encodePersonilList(list) {
+            if (!Array.isArray(list) || list.length === 0) return '';
+            return list.map(p => [
+                (p.nama_pegawai || '').replace(/\|\|/g, '/').replace(/::/g, '-'),
+                (p.nip || '').replace(/\|\|/g, '/').replace(/::/g, '-'),
+                (p.pangkat_golongan || '').replace(/\|\|/g, '/').replace(/::/g, '-'),
+                (p.jabatan || '').replace(/\|\|/g, '/').replace(/::/g, '-')
+            ].join(' :: ')).join(' || ');
+        }
+
+        function decodePersonilList(raw) {
+            if (!raw || typeof raw !== 'string') return [];
+            return raw.split(' || ').map(part => part.trim()).filter(Boolean).map(entry => {
+                const cols = entry.split(' :: ');
+                return {
+                    nama_pegawai: (cols[0] || '').trim(),
+                    nip: (cols[1] || '').trim(),
+                    pangkat_golongan: (cols[2] || '').trim(),
+                    jabatan: (cols[3] || '').trim()
+                };
+            }).filter(p => p.nama_pegawai || p.nip || p.jabatan);
+        }
+
+        function encodeDasarList(list) {
+            if (!Array.isArray(list) || list.length === 0) return '';
+            return list.map(d => String(d || '').trim().replace(/\|\|/g, ';')).filter(Boolean).join(' || ');
+        }
+
+        function decodeDasarList(raw) {
+            if (!raw || typeof raw !== 'string') return [];
+            return raw.split(' || ').map(d => d.trim()).filter(Boolean);
+        }
+
+
         // =====================================================================
 
         function getPersonilFromRecord(record) {
             if (!record) return [];
             if (record.pegawai_list) {
-                try {
-                    const parsed = typeof record.pegawai_list === 'string' 
-                        ? JSON.parse(record.pegawai_list) 
-                        : record.pegawai_list;
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        return parsed;
-                    }
-                } catch (e) {
-                    console.warn('Gagal parse pegawai_list:', e);
+                if (Array.isArray(record.pegawai_list) && record.pegawai_list.length > 0) {
+                    return record.pegawai_list;
                 }
+                const decoded = decodePersonilList(String(record.pegawai_list));
+                if (decoded.length > 0) return decoded;
             }
             if (record.nama_pegawai) {
                 return [{
@@ -1792,17 +1796,12 @@
             if (!record) return [];
 
             if (record.dasar_list) {
-                try {
-                    const parsed = typeof record.dasar_list === 'string'
-                        ? JSON.parse(record.dasar_list)
-                        : record.dasar_list;
-                    if (Array.isArray(parsed)) {
-                        const cleaned = parsed.map(d => String(d || '').trim()).filter(Boolean);
-                        if (cleaned.length > 0) return cleaned;
-                    }
-                } catch (e) {
-                    console.warn('Gagal parse dasar_list:', e);
+                if (Array.isArray(record.dasar_list)) {
+                    const cleaned = record.dasar_list.map(d => String(d || '').trim()).filter(Boolean);
+                    if (cleaned.length > 0) return cleaned;
                 }
+                const decodedDasar = decodeDasarList(String(record.dasar_list));
+                if (decodedDasar.length > 0) return decodedDasar;
             }
 
             const rawText = (record.dasar || record.dasar_surat || '').toString().trim();
@@ -1890,8 +1889,8 @@
 
             state.apiUrl = urlInput;
             state.syncPegawaiSheet = syncPeg;
-            localStorage.setItem(STORAGE_KEYS.API_URL, urlInput);
-            localStorage.setItem(STORAGE_KEYS.SYNC_PEGAWAI, syncPeg ? 'true' : 'false');
+            runtimeStore.apiUrl = urlInput;
+            runtimeStore.syncPegawai = Boolean(syncPeg);
 
             updateConnectionUI();
             closeModal('modal-api');
@@ -1922,12 +1921,11 @@
                     state.records = Array.isArray(data) ? data.reverse() : [];
                     if (manualRefresh) showToast('Data SPT berhasil disinkronkan dengan Google Sheets.', 'success');
                 } else {
-                    const stored = localStorage.getItem(STORAGE_KEYS.DEMO_DATA);
-                    if (stored) {
-                        state.records = JSON.parse(stored);
+                    if (Array.isArray(runtimeStore.demoRecords)) {
+                        state.records = [...runtimeStore.demoRecords];
                     } else {
                         state.records = [...INITIAL_DEMO_DATA];
-                        localStorage.setItem(STORAGE_KEYS.DEMO_DATA, JSON.stringify(state.records));
+                        runtimeStore.demoRecords = [...state.records];
                     }
                     if (manualRefresh) showToast('Data simulasi lokal dimuat ulang.', 'info');
                 }
@@ -1981,9 +1979,9 @@
                 nip: primaryPerson.nip,
                 pangkat_golongan: primaryPerson.pangkat_golongan,
                 jabatan: primaryPerson.jabatan,
-                pegawai_list: JSON.stringify(personilRows),
+                pegawai_list: encodePersonilList(personilRows),
                 dasar: summaryDasar,
-                dasar_list: JSON.stringify(dasarList),
+                dasar_list: encodeDasarList(dasarList),
                 dasar_surat: summaryDasar,
                 maksud_tugas: document.getElementById('field-maksud_tugas').value.trim(),
                 tempat_tujuan: document.getElementById('field-tempat_tujuan').value.trim(),
@@ -2024,7 +2022,7 @@
                     } else {
                         state.records.unshift(payload);
                     }
-                    localStorage.setItem(STORAGE_KEYS.DEMO_DATA, JSON.stringify(state.records));
+                    runtimeStore.demoRecords = [...state.records];
                     updateDashboardStats();
                     applyFilters();
                 }
@@ -2072,7 +2070,7 @@
                     await fetchSptData();
                 } else {
                     state.records = state.records.filter(item => String(item.id) !== String(id));
-                    localStorage.setItem(STORAGE_KEYS.DEMO_DATA, JSON.stringify(state.records));
+                    runtimeStore.demoRecords = [...state.records];
                     updateDashboardStats();
                     applyFilters();
                 }
@@ -2656,7 +2654,7 @@
         // =====================================================================
 
         function getKopConfig() {
-            const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.KOP_CONFIG) || 'null');
+            const saved = runtimeStore.kopConfig || null;
             return {
                 ...DEFAULT_KOP,
                 ...(saved || {}),
@@ -2693,7 +2691,7 @@
         function toggleParafHirarki() {
             const config = getKopConfig();
             config.parafHirarkiEnabled = !config.parafHirarkiEnabled;
-            localStorage.setItem(STORAGE_KEYS.KOP_CONFIG, JSON.stringify(config));
+            runtimeStore.kopConfig = { ...config };
             applyParafHirarkiState(config.parafHirarkiEnabled);
             showToast(
                 config.parafHirarkiEnabled
@@ -2733,7 +2731,7 @@
                     const current = getKopConfig();
                     const fieldKey = `parafJabatan${idx + 1}`;
                     current[fieldKey] = cell.textContent.trim();
-                    localStorage.setItem(STORAGE_KEYS.KOP_CONFIG, JSON.stringify(current));
+                    runtimeStore.kopConfig = { ...current };
                 });
             });
         }
@@ -2776,7 +2774,7 @@
                 parafJabatan2: document.getElementById('kop-paraf-jabatan-2').value.trim() || 'Kasubbag Umum dan Kepegawaian',
                 parafJabatan3: document.getElementById('kop-paraf-jabatan-3').value.trim()
             };
-            localStorage.setItem(STORAGE_KEYS.KOP_CONFIG, JSON.stringify(config));
+            runtimeStore.kopConfig = { ...config };
             initKopSurat();
             closeModal('modal-kop');
             showToast('Pengaturan Kop Surat & Paraf Hirarki berhasil diperbarui.', 'success');
@@ -2959,19 +2957,18 @@
         // =====================================================================
 
         function loadPegawaiData() {
-            const stored = localStorage.getItem(STORAGE_KEYS.PEGAWAI_DATA);
-            if (stored) {
-                state.pegawaiList = JSON.parse(stored);
+            if (Array.isArray(runtimeStore.pegawaiRecords)) {
+                state.pegawaiList = [...runtimeStore.pegawaiRecords];
             } else {
                 state.pegawaiList = [...INITIAL_PEGAWAI_DATA];
-                localStorage.setItem(STORAGE_KEYS.PEGAWAI_DATA, JSON.stringify(state.pegawaiList));
+                runtimeStore.pegawaiRecords = [...state.pegawaiList];
             }
             state.filteredPegawai = [...state.pegawaiList];
             renderPegawaiTable();
         }
 
         function savePegawaiStorage() {
-            localStorage.setItem(STORAGE_KEYS.PEGAWAI_DATA, JSON.stringify(state.pegawaiList));
+            runtimeStore.pegawaiRecords = [...state.pegawaiList];
             filterPegawaiTable();
             updateDashboardStats();
         }
